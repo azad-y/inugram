@@ -314,6 +314,7 @@ feature/md3-sliders.patch
 feature/explicit-biometric-confirmation.patch
 feature/cross-account-forward.patch
 feature/edit-pending-messages.patch
+feature/select-failed-messages.patch
 feature/plugins.patch
 bugfix/settings-activity-bulletin.patch
 bugfix/table-spans.patch
@@ -446,7 +447,6 @@ bugfix/non-selected-account-media.patch
 hooks/fragment-lifecycle.patch
 feature/cross-account-chats.patch
 bugfix/bottom-bar-ripple-origin.patch
-bugfix/twidget-security-bump.patch
 bugfix/share-alert-keyboard.patch
 bugfix/ime-insets-animation-count.patch
 feature/qr_scan_from_gallery.patch
@@ -458,6 +458,17 @@ bugfix/dialogs-switch-account-after-search.patch
 bugfix/album-caption-quotes.patch
 bugfix/widget-png-bounds.patch
 bugfix/zalgo-cap.patch
+bugfix/paste-image-caption.patch
+bugfix/network-state-latch.patch
+bugfix/search-unread-counter.patch
+bugfix/rich-audio-layout.patch
+bugfix/scrim-double-service.patch
+bugfix/forward-ripple-hotspot.patch
+bugfix/about-link-collapsed-ripple.patch
+bugfix/unsent-message-date-cursor.patch
+bugfix/twidget-security-bump.patch
+feature/suggest-folder-after-join.patch
+bugfix/photo-viewer-close-ripple.patch
 feature/jalali-dates.patch
 debloat/hide-proxy-sponsor-channel.patch
 debloat/hide-sponsored-messages.patch

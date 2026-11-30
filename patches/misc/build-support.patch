@@ -5,7 +5,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
 
 ---
  .gitmodules                                   |   3 +
- TMessagesProj/build.gradle                    | 196 +++++++++------
+ TMessagesProj/build.gradle                    | 195 +++++++++------
  TMessagesProj/google-services.json            |  76 +-----
  TMessagesProj/jni/CMakeLists.txt              |   3 +
  TMessagesProj/jni/exports.map                 |   1 +
@@ -15,15 +15,15 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  .../telegram/tgnet/ConnectionsManager.java    |   2 +-
  .../org/telegram/ui/PaymentFormActivity.java  |  28 +--
  .../org/telegram/ui/SettingsActivity.java     |  24 +-
- TMessagesProj_App/build.gradle                | 225 +++++++++++-------
+ TMessagesProj_App/build.gradle                | 234 +++++++++++-------
  TMessagesProj_App/google-services.json        |  76 +-----
  TMessagesProj_App/jni/CMakeLists.txt          |  10 +
  TMessagesProj_App/jni/lsplant                 |   1 +
  TMessagesProj_AppTests/build.gradle           |   5 +-
- build.gradle                                  |  27 ++-
+ build.gradle                                  |  28 ++-
  gradle.properties                             |   3 +-
  settings.gradle                               |   5 +-
- 19 files changed, 384 insertions(+), 335 deletions(-)
+ 19 files changed, 393 insertions(+), 335 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -31,10 +31,10 @@ diff --git a/.gitmodules b/.gitmodules
 index 0000000..0000000 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -61,3 +61,6 @@
- [submodule "TMessagesProj/jni/twidget/widget-sandbox"]
- 	path = TMessagesProj/jni/twidget/widget-sandbox
- 	url = https://github.com/TelegramMessenger/widget-sandbox.git
+@@ -67,3 +67,6 @@
+ [submodule "TMessagesProj/jni/tinylid"]
+ 	path = TMessagesProj/jni/tinylid
+ 	url = https://github.com/dkaraush/tinylid.git
 +[submodule "TMessagesProj_App/jni/lsplant"]
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -107,11 +109,79 @@ dependencies {
+@@ -107,11 +109,78 @@ dependencies {
      api project(":TMessagesProj_Modules:media3:media-lib-session")
      api project(':jlatexmath')
  
@@ -92,8 +92,7 @@ index 0000000..0000000 100644
 +    include '**/*.kt'
 +    if (rootProject.ext.inuPluginless) {
 +        exclude '**/helpers/plugins/**', '**/ui/settings/Plugin*.kt',
-+            '**/ui/settings/GrantPresentations.kt', '**/ui/settings/ButtonCellFactory.kt',
-+            '**/ui/settings/WarningBanner.kt'
++            '**/ui/settings/GrantPresentations.kt'
 +    }
 +}
 +def inuPluginless = rootProject.ext.inuPluginless
@@ -148,7 +147,7 @@ index 0000000..0000000 100644
  }
  
  android {
-@@ -119,10 +189,19 @@ android {
+@@ -119,10 +188,19 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
@@ -168,7 +167,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -140,23 +219,34 @@ android {
+@@ -140,23 +218,34 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_1_8
          targetCompatibility JavaVersion.VERSION_1_8
@@ -209,7 +208,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -167,64 +257,13 @@ android {
+@@ -167,64 +256,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -278,7 +277,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -232,12 +271,13 @@ android {
+@@ -232,12 +270,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -295,7 +294,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -255,21 +295,21 @@ def getProps(String propName) {
+@@ -255,21 +294,21 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -322,7 +321,7 @@ index 0000000..0000000 100644
              if (privateBuild.exists()) {
                  privateBuild.delete()
              }
-@@ -277,4 +317,16 @@ task checkVisibility {
+@@ -277,4 +316,16 @@ task checkVisibility {
      }
  }
  
@@ -457,7 +456,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -176,6 +176,9 @@ set_target_properties(sqlite PROPERTIES
+@@ -186,6 +186,9 @@ set_target_properties(sqlite PROPERTIES
          ANDROID_ARM_MODE arm)
  target_compile_definitions(sqlite PUBLIC
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -484,7 +483,7 @@ diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 0000000..0000000 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -82,6 +82,21 @@
+@@ -84,6 +84,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -519,7 +518,7 @@ index 0000000..0000000 100644
      <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
-@@ -610,6 +611,12 @@
+@@ -633,6 +634,12 @@
  
          <receiver android:name=".NotificationDismissReceiver" android:exported="false"/>
  
@@ -899,7 +898,7 @@ index 0000000..0000000 100644
      buildFeatures {
          buildConfig = true
      }
-@@ -192,6 +148,109 @@ android {
+@@ -192,6 +148,118 @@ android {
      lintOptions {
          checkReleaseBuilds false
      }
@@ -933,6 +932,7 @@ index 0000000..0000000 100644
 +def rustModuleDir = file("$projectDir/native")
 +def rustJniLibsDir = file("$buildDir/rustJniLibs")
 +def userHome = System.getProperty('user.home')
++def windowsHost = System.getProperty('os.name').startsWith('Windows')
 +def cargoHome = System.getenv('CARGO_HOME') ?: "$userHome/.cargo"
 +def cargoCandidates = [
 +    System.getenv('CARGO'),
@@ -967,23 +967,31 @@ index 0000000..0000000 100644
 +            new File(sqliteLinkDir, 'libsqlite3.so').text = "INPUT(${stockLib.absolutePath})\n"
 +        }
 +        environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
-+        environment 'PATH', (cargoPathDirs + [System.getenv('PATH') ?: '']).join(File.pathSeparator)
 +        def prebuilt = file("${android.ndkDirectory}/toolchains/llvm/prebuilt")
 +        def ndkHost = prebuilt.listFiles()?.find { it.isDirectory() }
-+        def libclangCandidates = [
-+            project.findProperty('libclang.path'),
-+            ndkHost ? new File(ndkHost, 'lib').absolutePath : null,
-+            ndkHost ? new File(ndkHost, 'lib64').absolutePath : null,
-+            '/Library/Developer/CommandLineTools/usr/lib',
-+            '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
-+            '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
-+            '/usr/lib/llvm/lib', '/usr/lib',
-+        ]
-+        def libclangDir = libclangCandidates.findAll { it }.find { dir ->
-+            def d = file(dir)
-+            d.isDirectory() && d.listFiles()?.any { it.name ==~ /libclang\.(dylib|so)(\..*)?/ }
++        def ndkBin = windowsHost && ndkHost ? new File(ndkHost, 'bin').absolutePath : null
++        def libclangPattern = windowsHost ? ~/(?i)(lib)?clang\.dll/ : ~/libclang\.(dylib|so)(\..*)?/
++        def libclangCandidates = windowsHost
++            ? [project.findProperty('libclang.path'), System.getenv('LIBCLANG_PATH'), ndkBin] +
++                [System.getenv('ProgramW6432'), System.getenv('ProgramFiles')].findAll { it }.collect { new File(it, 'LLVM/bin').absolutePath } +
++                (System.getenv('PATH') ?: '').tokenize(File.pathSeparator)
++            : [
++                project.findProperty('libclang.path'),
++                ndkHost ? new File(ndkHost, 'lib').absolutePath : null,
++                ndkHost ? new File(ndkHost, 'lib64').absolutePath : null,
++                '/Library/Developer/CommandLineTools/usr/lib',
++                '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
++                '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
++                '/usr/lib/llvm/lib', '/usr/lib',
++            ]
++        def libclangDir = libclangCandidates.findAll { it }.findResult { path ->
++            def location = file(path)
++            if (location.isFile() && location.name ==~ libclangPattern) return location.parent
++            location.isDirectory() && location.listFiles()?.any { it.name ==~ libclangPattern } ? location.absolutePath : null
 +        }
 +        if (libclangDir != null) environment 'LIBCLANG_PATH', libclangDir
++        if (windowsHost) environment.keySet().findAll { it.equalsIgnoreCase('PATH') }.each { environment.remove(it) }
++        environment(windowsHost ? 'Path' : 'PATH', ((windowsHost ? [libclangDir] : []) + cargoPathDirs + [ndkBin, System.getenv('PATH')]).findAll { it }.join(File.pathSeparator))
 +        commandLine cargoExe, 'ndk', '-t', 'arm64-v8a', '-o', outputDir.absolutePath, 'build', '--profile', cargoProfile
 +    }
 +
@@ -1178,7 +1186,7 @@ index 0000000..0000000 100644
      }
  }
  repositories {
-@@ -52,4 +52,27 @@ subprojects {
+@@ -52,4 +52,28 @@ subprojects {
              }
          }
      }
@@ -1191,6 +1199,7 @@ index 0000000..0000000 100644
 +if (inuBuildFile.exists()) inuBuildFile.withInputStream { inuBuildProperties.load(it) }
 +
 +def commitId = System.getenv('COMMIT_ID')
++def ccacheName = System.getProperty('os.name').startsWith('Windows') ? 'ccache.exe' : 'ccache'
 +
 +abstract class InuBuildDateSource implements ValueSource<String, org.gradle.api.provider.ValueSourceParameters.None> {
 +    @Override
@@ -1203,10 +1212,10 @@ index 0000000..0000000 100644
 +  verCode = Integer.parseInt(System.getenv('INU_BUILD') ?: "${1000000 + Integer.parseInt(APP_VERSION_CODE)}")
 +  stockVerCode = Integer.parseInt(APP_VERSION_CODE)
 +  buildDate = providers.of(InuBuildDateSource) {}.get()
-+  ccachePath = providers.exec {
-+    commandLine 'sh', '-c', 'command -v ccache'
-+    ignoreExitValue = true
-+  }.standardOutput.asText.get().trim() ?: null
++  ccachePath = (System.getenv('PATH') ?: '').tokenize(File.pathSeparator).findResult { dir ->
++    def executable = new File(dir, ccacheName)
++    executable.isFile() && executable.canExecute() ? executable.absolutePath : null
++  }
 +}
 diff --git a/gradle.properties b/gradle.properties
 index 0000000..0000000 100644

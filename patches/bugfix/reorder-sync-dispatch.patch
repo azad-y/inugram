@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1270,7 +1270,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+@@ -1280,7 +1280,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
          if (dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
              desu.inugram.helpers.dialogs.PullActionHelper.swapInSource(MessagesController.getInstance(currentAccount).getDialogs(folderId), dialogs, fromDialog, toDialog);
          }
