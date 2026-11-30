@@ -4,11 +4,25 @@ Date: Wed, 25 Nov 2026 00:00:00 +0000
 Subject: hide message, channel, reply and story reactions
 
 ---
- .../Reactions/ReactionsLayoutInBubble.java         | 37 ++++++++++++++++++++++
- .../ui/Components/ReactionsContainerLayout.java    |  5 +++
- .../org/telegram/ui/Stories/PeerStoriesView.java   | 25 +++++++++++++--
- 3 files changed, 65 insertions(+), 2 deletions(-)
+ .../java/org/telegram/ui/ChatActivity.java    |  2 +-
+ .../Reactions/ReactionsLayoutInBubble.java    | 37 +++++++++++++++++++
+ .../Components/ReactionsContainerLayout.java  |  5 +++
+ .../telegram/ui/Stories/PeerStoriesView.java  | 25 ++++++++++++-
+ 4 files changed, 66 insertions(+), 3 deletions(-)
 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -32608,7 +32608,7 @@ public class ChatActivity extends BaseFragment implements
+             final boolean isEphemeral = message != null && message.isEphemeral();
+             final boolean isReactionsViewAvailable = !isEphemeral && !suggestEdit && !isSecretChat() && !isInScheduleMode() && currentUser == null && primaryMessage.hasReactions() && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && !ChatObject.isMonoForum(currentChat) && !availableReacts.isEmpty() && primaryMessage.messageOwner.reactions.can_see_list && !primaryMessage.isSecretMedia();
+             final boolean isReactionsAvailable;
+-            if (suggestEdit || isEphemeral) {
++            if (suggestEdit || isEphemeral || InuConfig.HIDE_QUICK_REACTION_PICKER.getValue() && getUserConfig().getClientUserId() != getDialogId()) {
+                 isReactionsAvailable = false;
+             } else if (message.isForwardedChannelPost()) {
+                 TLRPC.ChatFull chatInfo = getMessagesController().getChatFull(-message.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java

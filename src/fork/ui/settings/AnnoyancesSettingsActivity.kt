@@ -440,6 +440,7 @@ class AnnoyancesSettingsActivity : SettingsPageActivity() {
             iconRes = R.drawable.menu_hide_gift,
             factory = ::AnnoyancesSettingsActivity,
             entries = listOf(
+                SearchRegistry.Entry("hide-sponsored-messages", R.string.InuHideSponsoredMessages, TOGGLE_HIDE_SPONSORED_MESSAGES),
                 SearchRegistry.Entry("hide-stories", R.string.InuHideStories, TOGGLE_HIDE_STORIES),
                 SearchRegistry.Entry("hide-message-reactions", R.string.InuHideMessageReactions, TOGGLE_HIDE_REACTIONS_MESSAGES),
                 SearchRegistry.Entry("hide-channel-post-reactions", R.string.InuHideChannelPostReactions, TOGGLE_HIDE_REACTIONS_CHANNEL_POSTS),

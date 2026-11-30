@@ -11,10 +11,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1267,7 +1267,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
-             toDialog.pinnedNum = oldNum;
+@@ -1270,7 +1270,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+         if (dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
+             desu.inugram.helpers.dialogs.PullActionHelper.swapInSource(MessagesController.getInstance(currentAccount).getDialogs(folderId), dialogs, fromDialog, toDialog);
          }
-         Collections.swap(dialogs, fromIndex, toIndex);
 -        updateList(null);
 +        if (!isCalculatingDiff && fromPosition >= 0 && fromPosition < itemInternals.size() && toPosition >= 0 && toPosition < itemInternals.size()) {
 +            itemInternals.add(toPosition, itemInternals.remove(fromPosition));

@@ -270,7 +270,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - hide trending stickers/emoji in egs
 - 🐶 hide ai features
 - hide stories
-- hide sponsored bot and video ads
+- hide sponsored messages in channels, bots and videos
 - hide voice hint
 - hide paid reaction upsell
 - hide hashtag suggestions in chat input

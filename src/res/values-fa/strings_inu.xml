@@ -1019,7 +1019,7 @@
     <string name="InuJalaliDates">نمایش تاریخ شمسی</string>
     <string name="InuJalaliDatesInfo">بخش تاریخِ زمان‌ها را بر اساس تقویم جلالی نمایش می‌دهد؛ ساعت‌ها تغییری نمی‌کنند. تاریخ پیام‌هایی که پیش‌تر نمایش داده شده‌اند، پس از باز کردن دوبارهٔ گفتگو به‌روز می‌شود.</string>
     <string name="InuHideProxySponsorChannel">مخفی کردن کانال حامی پروکسی</string>
-    <string name="InuHideSponsoredMessages">مخفی کردن تبلیغات ربات‌ها و هنگام پخش ویدئو</string>
+    <string name="InuHideSponsoredMessages">مخفی کردن تبلیغات کانال‌ها، ربات‌ها و ویدئوها</string>
     <string name="InuJalaliPersianDigits">استفاده از ارقام فارسی</string>
 
     <!-- ترجمه‌های تکمیلی -->

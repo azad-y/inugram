@@ -18,6 +18,7 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.CubicBezierInterpolator
 import org.telegram.ui.Components.PullForegroundDrawable
 import org.telegram.ui.DialogsActivity
+import java.util.Collections
 
 object PullActionHelper {
     private fun mode(): Int = InuConfig.PULL_DOWN_ACTION.value
@@ -55,6 +56,15 @@ object PullActionHelper {
             if (dialog !is TLRPC.TL_dialogFolder) filtered.add(dialog)
         }
         return filtered
+    }
+
+    // without the archive row the shown list is a copy, while the pin order is saved from the source
+    @JvmStatic
+    fun swapInSource(source: ArrayList<TLRPC.Dialog>, shown: ArrayList<TLRPC.Dialog>, first: TLRPC.Dialog, second: TLRPC.Dialog) {
+        if (source === shown) return
+        val firstIndex = source.indexOf(first)
+        val secondIndex = source.indexOf(second)
+        if (firstIndex >= 0 && secondIndex >= 0) Collections.swap(source, firstIndex, secondIndex)
     }
 
     @JvmStatic
