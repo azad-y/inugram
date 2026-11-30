@@ -1038,4 +1038,22 @@
     <string name="InuLinkedChatsRemove">حذف از این حساب</string>
     <string name="InuAutoTranslateChannels">ترجمهٔ خودکار کانال‌ها، گروه‌ها و نظرات پست‌ها</string>
     <string name="InuAutoTranslateChannelsInfo">ترجمه را برای هر کانال، گروه و گفتگوی نظرات که به زبانی غیر از زبان مقصد ترجمه باشد، فقط بار اول روشن می‌کند. در این صورت پیام‌های آن‌ها، از جمله گروه‌های خصوصی، برای Google Translate یا سرویس ترجمهٔ انتخابی شما فرستاده می‌شود. هر گفتگو را می‌توانید از نوار ترجمهٔ خودش خاموش کنید.</string>
+    <string name="InuSuggestFolderAfterJoin">پیشنهاد پوشه پس از پیوستن</string>
+    <string name="InuSuggestFolderAfterJoinInfo">پیشنهاد می‌دهد کانال‌ها و گروه‌هایی که تازه به آن‌ها پیوسته‌اید به یک پوشه اضافه شوند.</string>
+    <string name="InuAddChannelToFolderSuggestion">می‌توانید این کانال را به پوشهٔ خود اضافه کنید</string>
+    <string name="InuAddGroupToFolderSuggestion">می‌توانید این گروه را به پوشهٔ خود اضافه کنید</string>
+    <string name="InuDrawerMenuNightMode">حالت شب</string>
+    <string name="InuDrawerBottomAccounts">تعویض‌کنندهٔ حساب در پایین</string>
+    <string name="InuParanoiaEnterAccount">حساب هنگام ورود</string>
+    <string name="InuParanoiaEnterAccountCurrent">فعلی</string>
+    <string name="InuSafeMode">حالت امن</string>
+    <string name="InuSafeModeShortcut">بستن برنامه و اجرای بعدی در حالت امن</string>
+    <string name="InuSafeModeActive">قلم‌های سفارشی و بسته‌های آیکون در این نشست خاموش‌اند. برای روشن شدن دوباره، برنامه را از نو اجرا کنید.</string>
+    <string name="InuSafeModeActivePlugins">افزونه‌ها، قلم‌های سفارشی و بسته‌های آیکون در این نشست خاموش‌اند. برای روشن شدن دوباره، برنامه را از نو اجرا کنید.</string>
+    <string name="InuSafeModeFroze">برنامه در اجرای قبلی هنگ کرد یا از کار افتاد، برای همین قلم‌های سفارشی و بسته‌های آیکون در این نشست خاموش‌اند. برای روشن شدن دوباره، برنامه را از نو اجرا کنید.</string>
+    <string name="InuSafeModeFrozePlugins">برنامه در اجرای قبلی هنگ کرد یا از کار افتاد، برای همین افزونه‌ها، قلم‌های سفارشی و بسته‌های آیکون در این نشست خاموش‌اند. برای روشن شدن دوباره، برنامه را از نو اجرا کنید.</string>
+    <string name="InuQrNotFoundInImage">کد QR در این تصویر پیدا نشد</string>
+    <string name="InuCrossAccountForwardDone">از طریق %1$s فوروارد شد</string>
+    <string name="InuCrossAccountForwardFailed">فوروارد از طریق %1$s انجام نشد: %2$s</string>
+    <string name="InuCrossAccountForwardNotDelivered">پیام‌ها به حساب دیگر نرسیدند</string>
 </resources>
