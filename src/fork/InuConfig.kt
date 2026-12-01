@@ -1039,6 +1039,23 @@ object InuConfig {
     @JvmField
     val TRANSLATION_PROVIDER = StringItem("translation_provider", "", exportable = false)
 
+    /** a BuiltInTranslationHelper service, used while no plugin provider is chosen */
+    @JvmField
+    val TRANSLATION_ENGINE = IntItem("translation_engine", 0, exportable = false)
+
+    @JvmField
+    val TRANSLATION_MICROSOFT_FALLBACK = BoolItem("translation_microsoft_fallback", true)
+
+    // not exportable: an imported address would receive the key
+    @JvmField
+    val TRANSLATION_AI_URL = StringItem("translation_ai_url", "", exportable = false)
+
+    @JvmField
+    val TRANSLATION_AI_KEY = StringItem("translation_ai_key", "", exportable = false)
+
+    @JvmField
+    val TRANSLATION_AI_MODEL = StringItem("translation_ai_model", "", exportable = false)
+
     @JvmField
     val ACCOUNT_ORDER = StringItem("account_order", "", exportable = false)
 

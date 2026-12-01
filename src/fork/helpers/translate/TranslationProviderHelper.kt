@@ -160,10 +160,10 @@ object TranslationProviderHelper {
             return true
         }
         // #endif
-        return maybeTranslateWithGoogle(account, token, request, onComplete, onCompleteTimestamp)
+        return maybeTranslateBuiltIn(account, token, request, onComplete, onCompleteTimestamp)
     }
 
-    private fun maybeTranslateWithGoogle(
+    private fun maybeTranslateBuiltIn(
         account: Int,
         token: Int,
         request: TLObject,
@@ -205,9 +205,9 @@ object TranslationProviderHelper {
             else -> return false
         }
 
-        GoogleTranslateHelper.translate(account, token, texts, from, toLanguage) { translated ->
+        BuiltInTranslationHelper.translate(account, token, texts, from, toLanguage) { translated ->
             val response = translated?.let(createResponse)
-            val error = if (response == null) createError("GOOGLE_TRANSLATE_FAILED") else null
+            val error = if (response == null) createError("BUILTIN_TRANSLATION_FAILED") else null
             Utilities.stageQueue.postRunnable {
                 onComplete?.run(response, error)
                 onCompleteTimestamp?.run(response, error, 0)
@@ -219,7 +219,7 @@ object TranslationProviderHelper {
     /** stageQueue, from `ConnectionsManager.cancelRequest`. False for a token this did not answer */
     @JvmStatic
     fun cancelRequest(account: Int, token: Int): Boolean {
-        if (GoogleTranslateHelper.cancel(account, token)) return true
+        if (BuiltInTranslationHelper.cancel(account, token)) return true
         // #if PLUGINS
         val entry = requests.remove((account.toLong() shl 32) or (token.toLong() and 0xffffffffL)) ?: return false
         EngineDispatch.scheduler.postRunnable { PluginTranslation.cancel(entry.dispatchId) }

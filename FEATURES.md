@@ -156,6 +156,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - more bulk actions in message selection mode (save, translate, gallery, pin/unpin, no-quote forward)
 - three-dot menu in shared media selection mode (save, gallery, no-quote forward, plugin actions)
 - in-place message translation, with optional web preview translation, original-text appending and on-device source-language auto-detection (hides Translate when already in your language)
+- built-in translation services without Premium: Google Translate with retries and an optional (on by default) fallback to Microsoft Translator, Microsoft Translator on its own, or an OpenAI-compatible AI service with your own address, API key and model; a button tests the selected one
 - instant view pages translator
 - show original time/date in the forwarded header, with regular, icon-only label, and compact one-line modes
 - show forward count next to the view count on channel posts
@@ -294,7 +295,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - disable auto-play when opening the pinned music player on a profile
 
 
-- optional (off by default) automatic translation of channels, groups and post comments, using the selected translation provider (Google Translate unless a plugin provider is chosen) and target language
+- optional (off by default) automatic translation of channels, groups and post comments, using the selected translation provider (the selected built-in service unless a plugin provider is chosen) and target language
 
 ## 🐶 bugfixes (vs stock)
 

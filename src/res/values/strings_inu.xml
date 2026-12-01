@@ -306,6 +306,20 @@
     <string name="InuTranslationProviderGoogle">Google Translate</string>
     <string name="InuTranslationProviderFromPlugin">from %1$s</string>
     <string name="InuTranslationProviderUnavailable">Unavailable</string>
+    <string name="InuTranslationProviderMicrosoft">Microsoft Translator</string>
+    <string name="InuTranslationProviderAi">AI (your own key)</string>
+    <string name="InuTranslationMicrosoftFallback">Use Microsoft if Google fails</string>
+    <string name="InuTranslationMicrosoftFallbackInfo">When Google does not answer, the text is sent to Microsoft instead. Both are free unofficial services that may stop working at any time.</string>
+    <string name="InuTranslationMicrosoftInfo">A free unofficial service that may stop working at any time.</string>
+    <string name="InuTranslationAiUrl">API address</string>
+    <string name="InuTranslationAiKey">API key</string>
+    <string name="InuTranslationAiKeyHint">New key (empty removes it)</string>
+    <string name="InuTranslationAiModel">Model</string>
+    <string name="InuTranslationAiNotSet">Not set</string>
+    <string name="InuTranslationAiInfo">Works with OpenAI-compatible services. The text you translate, private chats included, is sent to this address, and the service may charge for it or keep it. The key stays on this device and is not backed up or synced.</string>
+    <string name="InuTranslationTest">Test the service</string>
+    <string name="InuTranslationTestPassed">The service works</string>
+    <string name="InuTranslationTestFailed">The service failed</string>
     <string name="InuTranslationProviderInfo">You can install additional translation services as **Plugins >**</string>
     <string name="InuHideReactionEntry">Hide reaction appear animation</string>
     <string name="InuHideReactionEntryInfo">…when a reaction is added to a message</string>
@@ -1083,5 +1097,5 @@
     <string name="InuHideProxySponsorChannel">Hide proxy sponsor channel</string>
     <string name="InuHideSponsoredMessages">Hide sponsored messages in channels, bots and videos</string>
     <string name="InuAutoTranslateChannels">Automatically translate channels, groups and post comments</string>
-    <string name="InuAutoTranslateChannelsInfo">Turns translation on once for each channel, group or post discussion written in another language than the one you translate to. Their messages, private groups included, are then sent to Google Translate or your selected translation provider. Each chat can be switched back from its translation bar.</string>
+    <string name="InuAutoTranslateChannelsInfo">Turns translation on once for each channel, group or post discussion written in another language than the one you translate to. Their messages, private groups included, are then sent to your selected translation service. Each chat can be switched back from its translation bar.</string>
 </resources>

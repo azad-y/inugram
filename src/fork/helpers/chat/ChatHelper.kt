@@ -54,6 +54,9 @@ import desu.inugram.helpers.media.MediaSendDebugHelper
 import desu.inugram.helpers.menu.MessageMenuConfig
 import desu.inugram.helpers.menu.reorderByMenu
 import desu.inugram.helpers.menu.reorderByKeys
+// #if PLUGINS
+import desu.inugram.helpers.translate.BuiltInTranslationHelper
+// #endif
 import desu.inugram.helpers.translate.TranslateHelper
 import desu.inugram.ui.MessageDetailsActivity
 import desu.inugram.ui.showInputDialog
@@ -1858,7 +1861,7 @@ object ChatHelper {
                 val providers = PluginTranslation.providers.filter { it.session.canDispatch() }
                 if (!InuConfig.PLUGINS_ENABLED.value || providers.isEmpty()) return false
                 openLongTapSubmenu(activity, popupLayout, cell) { swb ->
-                    val names = listOf("" to LocaleController.getString(R.string.InuTranslationProviderGoogle)) +
+                    val names = listOf("" to LocaleController.getString(BuiltInTranslationHelper.selectedName())) +
                         providers.map { it.key to it.name }
                     for ((key, name) in names) {
                         swb.add(R.drawable.msg_translate, name) {

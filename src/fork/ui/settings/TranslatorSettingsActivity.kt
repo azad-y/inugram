@@ -1,14 +1,22 @@
 package desu.inugram.ui.settings
 
+import android.net.Uri
+import android.text.InputType
+// #if PLUGINS
+import android.text.TextUtils
+// #endif
 import android.view.View
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
+import desu.inugram.core.translate.TranslationFormats
 import desu.inugram.helpers.InuUtils
 // #if PLUGINS
 import desu.inugram.helpers.plugins.telegram.PluginTranslation
 // #endif
+import desu.inugram.helpers.translate.BuiltInTranslationHelper
 import desu.inugram.helpers.translate.TranslationProviderHelper
+import desu.inugram.ui.showInputDialog
 import desu.inugram.ui.settings.TranslationTargetActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -16,6 +24,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
+import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.TranslateAlert2
 import org.telegram.ui.Components.UItem
@@ -35,25 +44,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        // #if PLUGINS
-        items.add(
-            UItem.asButton(
-                BUTTON_PROVIDER,
-                LocaleController.getString(R.string.InuTranslationProvider),
-                providerLabel(),
-            )
-        )
-        items.add(
-            UItem.asShadow(
-                AndroidUtilities.replaceArrows(
-                    AndroidUtilities.replaceSingleTag(LocaleController.getString(R.string.InuTranslationProviderInfo)) {
-                        presentFragment(PluginsActivity())
-                    },
-                    true,
-                )
-            )
-        )
-        // #endif
+        fillServiceItems(items)
         items.add(
             UItem.asCheck(
                 TOGGLE_SHOW_TRANSLATE_BUTTON,
@@ -184,25 +175,117 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
 
             BUTTON_DO_NOT_TRANSLATE -> presentFragment(RestrictedLanguagesSelectActivity())
 
-            // #if PLUGINS
             BUTTON_PROVIDER -> showProviderDialog()
-            // #endif
+
+            TOGGLE_MICROSOFT_FALLBACK -> {
+                val new = InuConfig.TRANSLATION_MICROSOFT_FALLBACK.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+            }
+
+            BUTTON_AI_URL -> editAiAddress()
+            BUTTON_AI_KEY -> editAiKey()
+            BUTTON_AI_MODEL -> editAiModel()
+            BUTTON_TEST -> testService()
 
             BUTTON_TARGET_LANG -> presentFragment(TranslationTargetActivity())
         }
     }
 
-    // #if PLUGINS
+    private fun usesPlugin(): Boolean =
+        // #if PLUGINS
+        InuConfig.TRANSLATION_PROVIDER.value.isNotEmpty()
+        // #else
+        false
+        // #endif
+
+    private fun fillServiceItems(items: ArrayList<UItem>) {
+        items.add(
+            UItem.asButton(
+                BUTTON_PROVIDER,
+                LocaleController.getString(R.string.InuTranslationProvider),
+                providerLabel(),
+            )
+        )
+        var info: CharSequence? = null
+        if (!usesPlugin()) {
+            when (InuConfig.TRANSLATION_ENGINE.value) {
+                BuiltInTranslationHelper.AI -> {
+                    items.add(
+                        UItem.asButton(
+                            BUTTON_AI_URL,
+                            LocaleController.getString(R.string.InuTranslationAiUrl),
+                            valueOrNotSet(Uri.parse(InuConfig.TRANSLATION_AI_URL.value).host.orEmpty()),
+                        )
+                    )
+                    items.add(
+                        UItem.asButton(
+                            BUTTON_AI_KEY,
+                            LocaleController.getString(R.string.InuTranslationAiKey),
+                            valueOrNotSet(if (InuConfig.TRANSLATION_AI_KEY.value.isEmpty()) "" else "••••••"),
+                        )
+                    )
+                    items.add(
+                        UItem.asButton(
+                            BUTTON_AI_MODEL,
+                            LocaleController.getString(R.string.InuTranslationAiModel),
+                            valueOrNotSet(InuConfig.TRANSLATION_AI_MODEL.value),
+                        )
+                    )
+                    info = LocaleController.getString(R.string.InuTranslationAiInfo)
+                }
+
+                BuiltInTranslationHelper.MICROSOFT -> info = LocaleController.getString(R.string.InuTranslationMicrosoftInfo)
+
+                else -> {
+                    items.add(
+                        UItem.asCheck(
+                            TOGGLE_MICROSOFT_FALLBACK,
+                            LocaleController.getString(R.string.InuTranslationMicrosoftFallback),
+                        ).setChecked(InuConfig.TRANSLATION_MICROSOFT_FALLBACK.value)
+                    )
+                    info = LocaleController.getString(R.string.InuTranslationMicrosoftFallbackInfo)
+                }
+            }
+            items.add(UItem.asButton(BUTTON_TEST, LocaleController.getString(R.string.InuTranslationTest)))
+        }
+        // #if PLUGINS
+        val pluginsInfo = AndroidUtilities.replaceArrows(
+            AndroidUtilities.replaceSingleTag(LocaleController.getString(R.string.InuTranslationProviderInfo)) {
+                presentFragment(PluginsActivity())
+            },
+            true,
+        )
+        info = info?.let { TextUtils.concat(it, "\n\n", pluginsInfo) } ?: pluginsInfo
+        // #endif
+        items.add(UItem.asShadow(info))
+    }
+
     private fun showProviderDialog() {
+        val builtIn = listOf(
+            R.string.InuTranslationProviderGoogle,
+            R.string.InuTranslationProviderMicrosoft,
+            R.string.InuTranslationProviderAi,
+        ).map { RadioDialogBuilder.Item(LocaleController.getString(it)) }
+        var items = builtIn
+        var selectedIndex = InuConfig.TRANSLATION_ENGINE.value.coerceIn(0, builtIn.lastIndex)
+        // #if PLUGINS
         val providers = PluginTranslation.providers
+        items = builtIn + providers.map { RadioDialogBuilder.Item(it.name, LocaleController.formatString(R.string.InuTranslationProviderFromPlugin, it.session.manifest.name)) }
         val selected = InuConfig.TRANSLATION_PROVIDER.value
-        val items = listOf(RadioDialogBuilder.Item(LocaleController.getString(R.string.InuTranslationProviderGoogle))) +
-            providers.map { RadioDialogBuilder.Item(it.name, LocaleController.formatString(R.string.InuTranslationProviderFromPlugin, it.session.manifest.name)) }
-        val selectedIndex = if (selected.isEmpty()) 0 else providers.indexOfFirst { it.key == selected }.let { if (it < 0) -1 else it + 1 }
+        if (selected.isNotEmpty()) {
+            selectedIndex = providers.indexOfFirst { it.key == selected }.let { if (it < 0) -1 else it + builtIn.size }
+        }
+        // #endif
         val dialog = RadioDialogBuilder(context, resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuTranslationProvider))
             .setItems(items, selectedIndex) { _, index ->
-                InuConfig.TRANSLATION_PROVIDER.value = if (index == 0) "" else providers[index - 1].key
+                if (index < builtIn.size) {
+                    InuConfig.TRANSLATION_ENGINE.value = index
+                    InuConfig.TRANSLATION_PROVIDER.value = ""
+                }
+                // #if PLUGINS
+                else InuConfig.TRANSLATION_PROVIDER.value = providers[index - builtIn.size].key
+                // #endif
                 listView?.adapter?.update(true)
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateSearchSettings)
             }
@@ -212,13 +295,87 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
     }
 
     private fun providerLabel(): String {
+        // #if PLUGINS
         val selected = InuConfig.TRANSLATION_PROVIDER.value
-        if (selected.isEmpty()) return LocaleController.getString(R.string.InuTranslationProviderGoogle)
-        return PluginTranslation.findProvider(selected)?.name
-            ?: LocaleController.getString(R.string.InuTranslationProviderUnavailable)
+        if (selected.isNotEmpty()) {
+            return PluginTranslation.findProvider(selected)?.name
+                ?: LocaleController.getString(R.string.InuTranslationProviderUnavailable)
+        }
+        // #endif
+        return LocaleController.getString(BuiltInTranslationHelper.selectedName())
     }
 
-    // #endif
+    private fun valueOrNotSet(value: String): String =
+        value.ifEmpty { LocaleController.getString(R.string.InuTranslationAiNotSet) }
+
+    private fun editAiAddress() {
+        showInputDialog(
+            fragment = this,
+            title = LocaleController.getString(R.string.InuTranslationAiUrl),
+            hint = "https://api.example.com/v1",
+            initialText = InuConfig.TRANSLATION_AI_URL.value,
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+        ) { text ->
+            if (text.isNotEmpty() && TranslationFormats.chatCompletionsUrl(text) == null) return@showInputDialog false
+            // a key belongs to the service it was typed for, never carry it to another one
+            if (Uri.parse(text).host != Uri.parse(InuConfig.TRANSLATION_AI_URL.value).host &&
+                InuConfig.TRANSLATION_AI_URL.value.isNotEmpty()
+            ) {
+                InuConfig.TRANSLATION_AI_KEY.value = ""
+            }
+            InuConfig.TRANSLATION_AI_URL.value = text
+            listView?.adapter?.update(true)
+            true
+        }
+    }
+
+    private fun editAiKey() {
+        showInputDialog(
+            fragment = this,
+            title = LocaleController.getString(R.string.InuTranslationAiKey),
+            hint = LocaleController.getString(R.string.InuTranslationAiKeyHint),
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+        ) { text ->
+            InuConfig.TRANSLATION_AI_KEY.value = text
+            listView?.adapter?.update(true)
+            true
+        }
+    }
+
+    private fun editAiModel() {
+        showInputDialog(
+            fragment = this,
+            title = LocaleController.getString(R.string.InuTranslationAiModel),
+            initialText = InuConfig.TRANSLATION_AI_MODEL.value,
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+        ) { text ->
+            InuConfig.TRANSLATION_AI_MODEL.value = text
+            listView?.adapter?.update(true)
+            true
+        }
+    }
+
+    private fun testService() {
+        val target = TranslateAlert2.getToLanguage().takeUnless { it.startsWith("en") } ?: "fa"
+        BuiltInTranslationHelper.test("Hello! How are you today?", target) { result, millis ->
+            if (parentActivity == null) return@test
+            val message = result.fold(
+                { "$it\n\n$millis ms" },
+                { "${it.message}\n\n$millis ms" },
+            )
+            showDialog(
+                AlertDialog.Builder(context, resourceProvider)
+                    .setTitle(
+                        LocaleController.getString(
+                            if (result.isSuccess) R.string.InuTranslationTestPassed else R.string.InuTranslationTestFailed
+                        )
+                    )
+                    .setMessage(message)
+                    .setPositiveButton(LocaleController.getString(R.string.OK), null)
+                    .create()
+            )
+        }
+    }
 
     private fun targetLangLabel(): String {
         if (!MessagesController.getGlobalMainSettings().contains("translate_to_language")) {
@@ -248,6 +405,11 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         private val BUTTON_DO_NOT_TRANSLATE = InuUtils.generateId()
         private val BUTTON_TARGET_LANG = InuUtils.generateId()
         private val BUTTON_PROVIDER = InuUtils.generateId()
+        private val TOGGLE_MICROSOFT_FALLBACK = InuUtils.generateId()
+        private val BUTTON_AI_URL = InuUtils.generateId()
+        private val BUTTON_AI_KEY = InuUtils.generateId()
+        private val BUTTON_AI_MODEL = InuUtils.generateId()
+        private val BUTTON_TEST = InuUtils.generateId()
 
         @JvmField val PAGE = SearchRegistry.Page(
             slug = "translator",
@@ -255,9 +417,12 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
             iconRes = R.drawable.msg_translate,
             factory = ::TranslatorSettingsActivity,
             entries = listOf(
-                // #if PLUGINS
                 SearchRegistry.Entry("translation-provider", R.string.InuTranslationProvider, BUTTON_PROVIDER),
-                // #endif
+                SearchRegistry.Entry("translation-microsoft-fallback", R.string.InuTranslationMicrosoftFallback, TOGGLE_MICROSOFT_FALLBACK),
+                SearchRegistry.Entry("translation-ai-url", R.string.InuTranslationAiUrl, BUTTON_AI_URL),
+                SearchRegistry.Entry("translation-ai-key", R.string.InuTranslationAiKey, BUTTON_AI_KEY),
+                SearchRegistry.Entry("translation-ai-model", R.string.InuTranslationAiModel, BUTTON_AI_MODEL),
+                SearchRegistry.Entry("translation-test", R.string.InuTranslationTest, BUTTON_TEST),
                 SearchRegistry.Entry("show-translate-button", R.string.ShowTranslateButton, TOGGLE_SHOW_TRANSLATE_BUTTON),
                 SearchRegistry.Entry("show-translate-chat-button", R.string.ShowTranslateChatButton, TOGGLE_SHOW_TRANSLATE_CHAT_BUTTON),
                 SearchRegistry.Entry("translation-target", R.string.InuTranslationTarget, BUTTON_TARGET_LANG),
