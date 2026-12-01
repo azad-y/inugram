@@ -186,8 +186,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - keep zoom on pinch release
   - gentler exponential zoom curve (like in normal camera apps)
   - toggle to disable dual-camera mode
-  - new experimental (stock) Camera2 recorder, enabled by default
-  - 640p output and up to 4 Mbps bitrate in Camera2 recorder settings
+  - 640p output and up to 4 Mbps bitrate in recorder settings
 - stock experimental voice/round recorder settings visible in release builds
 
 ## photo viewer
@@ -256,6 +255,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 reduce profile motion (skip various enter animations, disable avatar scale-on-scroll effect, also in settings)
 - 🐶 prefer "Media" tab in profile over Gifts/Posts
 - "Send a gift" in profile menu (stock hides it without billing), optional "Gift" header action button
+- hide wallet balance chip in profile
 - 🐶 recyclerlistview instant-tap
 - open bottom-tab menus early by swiping up; open header menus by dragging down from the button and release on an item; flat highlight (not ripple) on menu hover
 - faster downloads/uploads
@@ -386,6 +386,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - applying a style over a mixed-span selection smearing one span (e.g. mono) across the whole range
 - photo viewer ui respects litemode blur
 - search-as-list box respects litemode blur
+- voice recorder dust (cancel, delete, trim) respects litemode dust effect; with it off the old red bin animation and a dimmed trimmed waveform are back
 - emoji/sticker panel bottom controls use solid backgrounds when Power Saving blur is disabled
 - lazy face detect (only on filters tab)
 - lazy chromecast init in photo viewer

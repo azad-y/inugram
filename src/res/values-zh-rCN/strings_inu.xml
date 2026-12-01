@@ -139,6 +139,7 @@
     <string name="InuProfilePreferMediaTab">优先「媒体」标签</string>
     <string name="InuProfilePreferMediaTabInfo">…而不是「礼物」和「帖子」标签</string>
     <string name="InuShowProfileGiftButton">显示「礼物」操作按钮</string>
+    <string name="InuHideProfileBalance">隐藏钱包余额</string>
     <string name="InuDisableMotionPhotos">禁用动态照片</string>
     <string name="InuDisableMotionPhotosInfo">不在选择器和消息中检测或渲染动态照片</string>
     <string name="InuChatAlwaysShowDown">始终显示「跳到底部」</string>
@@ -683,7 +684,6 @@
     <string name="InuRoundRecorderDualCamera">双摄像头</string>
     <string name="InuRoundRecorderDualCameraInfo">同时打开前后摄像头，可在录制中即时切换。耗电更多。</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 设置</string>
-    <string name="InuRoundRecorderCameraApi">圆形录制使用 %1$s API。**切换到 %2$s >**</string>
     <string name="InuHideBottomBarNonJoinedGroups">未加入的群组</string>
     <string name="InuTextSpoilerMode">文本剧透样式</string>
     <string name="InuTextSpoilerModeDefault">Telegram</string>
@@ -741,6 +741,8 @@
     <string name="InuDrawerMenuReset">重置为默认</string>
     <string name="InuDrawerMenuMiniApps">小程序</string>
     <string name="InuDrawerMenuDivider">分隔线</string>
+    <string name="InuDrawerMenuNightMode">夜间模式</string>
+    <string name="InuDrawerBottomAccounts">底部账号切换</string>
     <string name="InuGoToMessage">跳到消息</string>
     <string name="InuGoToMessagePrompt">消息 ID</string>
     <string name="InuParanoiaHideFolders">隐藏文件夹</string>
@@ -748,6 +750,8 @@
     <string name="InuParanoiaHideStars">隐藏 Telegram Stars</string>
     <string name="InuParanoiaHideGram">隐藏 GRAM</string>
     <string name="InuParanoiaSelectWhitelist">要显示的聊天</string>
+    <string name="InuParanoiaEnterAccount">进入时的账号</string>
+    <string name="InuParanoiaEnterAccountCurrent">当前</string>
     <string name="InuParanoiaWhitelist">白名单模式</string>
 
     <string name="InuBotSettings">机器人设置</string>

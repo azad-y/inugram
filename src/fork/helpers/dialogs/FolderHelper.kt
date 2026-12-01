@@ -37,6 +37,14 @@ object FolderHelper {
     @JvmStatic
     fun shouldShowTabsAtBottom(): Boolean = InuConfig.FOLDER_TABS_AT_BOTTOM.value && canShowTabsAtBottom()
 
+    @JvmStatic
+    fun isFolderLimitReached(account: Int): Boolean {
+        val controller = MessagesController.getInstance(account)
+        val count = controller.dialogFilters.size
+        return count - 1 >= controller.config.dialogFiltersLimitDefault.get() && !UserConfig.getInstance(account).isPremium ||
+            count >= controller.config.dialogFiltersLimitPremium.get()
+    }
+
     private val folderIcons = mapOf(
         "\uD83D\uDC31" to R.drawable.filter_cat,
         "\uD83D\uDCD5" to R.drawable.filter_book,
@@ -137,7 +145,7 @@ object FolderHelper {
         sourceDialogs.remove(-chatId)
         if (!targetDialogs.contains(-chatId)) targetDialogs.add(-chatId)
         val controller = fragment.messagesController
-        val limit = if (fragment.userConfig.isPremium) controller.dialogFiltersChatsLimitPremium else controller.dialogFiltersChatsLimitDefault
+        val limit = if (fragment.userConfig.isPremium) controller.config.dialogFiltersChatsLimitPremium.get() else controller.config.dialogFiltersChatsLimitDefault.get()
         if (targetDialogs.size > limit) {
             // show() instead of fragment.showDialog(), which would dismiss the open folder picker
             LimitReachedBottomSheet(fragment, fragment.parentActivity, LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, fragment.currentAccount, fragment.resourceProvider).show()
