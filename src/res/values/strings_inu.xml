@@ -307,7 +307,7 @@
     <string name="InuTranslationProviderFromPlugin">from %1$s</string>
     <string name="InuTranslationProviderUnavailable">Unavailable</string>
     <string name="InuTranslationProviderMicrosoft">Microsoft Translator</string>
-    <string name="InuTranslationProviderAi">AI (your own key)</string>
+    <string name="InuTranslationProviderAi">Custom AI service</string>
     <string name="InuTranslationMicrosoftFallback">Use Microsoft if Google fails</string>
     <string name="InuTranslationMicrosoftFallbackInfo">When Google does not answer, the text is sent to Microsoft instead. Both are free unofficial services that may stop working at any time.</string>
     <string name="InuTranslationMicrosoftInfo">A free unofficial service that may stop working at any time.</string>
@@ -315,8 +315,11 @@
     <string name="InuTranslationAiKey">API key</string>
     <string name="InuTranslationAiKeyHint">New key (empty removes it)</string>
     <string name="InuTranslationAiModel">Model</string>
+    <string name="InuTranslationProviderOpenAi" translatable="false">OpenAI</string>
+    <string name="InuTranslationProviderGrok" translatable="false">Grok (xAI)</string>
+    <string name="InuTranslationAiModelHint">Model name as the service lists it</string>
     <string name="InuTranslationAiNotSet">Not set</string>
-    <string name="InuTranslationAiInfo">Works with OpenAI-compatible services. The text you translate, private chats included, is sent to this address, and the service may charge for it or keep it. The key stays on this device and is not backed up or synced.</string>
+    <string name="InuTranslationAiInfo">The text you translate, private chats included, is sent to this AI service, which may charge for it or keep it. The key stays on this device and is not backed up or synced.</string>
     <string name="InuTranslationTest">Test the service</string>
     <string name="InuTranslationTestPassed">The service works</string>
     <string name="InuTranslationTestFailed">The service failed</string>

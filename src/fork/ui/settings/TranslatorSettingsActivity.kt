@@ -208,8 +208,9 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         )
         var info: CharSequence? = null
         if (!usesPlugin()) {
-            when (InuConfig.TRANSLATION_ENGINE.value) {
-                BuiltInTranslationHelper.AI -> {
+            val ai = BuiltInTranslationHelper.aiService()
+            if (ai != null) {
+                if (ai.address == null) {
                     items.add(
                         UItem.asButton(
                             BUTTON_AI_URL,
@@ -217,34 +218,32 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
                             valueOrNotSet(Uri.parse(InuConfig.TRANSLATION_AI_URL.value).host.orEmpty()),
                         )
                     )
-                    items.add(
-                        UItem.asButton(
-                            BUTTON_AI_KEY,
-                            LocaleController.getString(R.string.InuTranslationAiKey),
-                            valueOrNotSet(if (InuConfig.TRANSLATION_AI_KEY.value.isEmpty()) "" else "••••••"),
-                        )
-                    )
-                    items.add(
-                        UItem.asButton(
-                            BUTTON_AI_MODEL,
-                            LocaleController.getString(R.string.InuTranslationAiModel),
-                            valueOrNotSet(InuConfig.TRANSLATION_AI_MODEL.value),
-                        )
-                    )
-                    info = LocaleController.getString(R.string.InuTranslationAiInfo)
                 }
-
-                BuiltInTranslationHelper.MICROSOFT -> info = LocaleController.getString(R.string.InuTranslationMicrosoftInfo)
-
-                else -> {
-                    items.add(
-                        UItem.asCheck(
-                            TOGGLE_MICROSOFT_FALLBACK,
-                            LocaleController.getString(R.string.InuTranslationMicrosoftFallback),
-                        ).setChecked(InuConfig.TRANSLATION_MICROSOFT_FALLBACK.value)
+                items.add(
+                    UItem.asButton(
+                        BUTTON_AI_KEY,
+                        LocaleController.getString(R.string.InuTranslationAiKey),
+                        valueOrNotSet(if (ai.key.value.isEmpty()) "" else "••••••"),
                     )
-                    info = LocaleController.getString(R.string.InuTranslationMicrosoftFallbackInfo)
-                }
+                )
+                items.add(
+                    UItem.asButton(
+                        BUTTON_AI_MODEL,
+                        LocaleController.getString(R.string.InuTranslationAiModel),
+                        valueOrNotSet(ai.model.value),
+                    )
+                )
+                info = LocaleController.getString(R.string.InuTranslationAiInfo)
+            } else if (InuConfig.TRANSLATION_ENGINE.value == BuiltInTranslationHelper.MICROSOFT) {
+                info = LocaleController.getString(R.string.InuTranslationMicrosoftInfo)
+            } else {
+                items.add(
+                    UItem.asCheck(
+                        TOGGLE_MICROSOFT_FALLBACK,
+                        LocaleController.getString(R.string.InuTranslationMicrosoftFallback),
+                    ).setChecked(InuConfig.TRANSLATION_MICROSOFT_FALLBACK.value)
+                )
+                info = LocaleController.getString(R.string.InuTranslationMicrosoftFallbackInfo)
             }
             items.add(UItem.asButton(BUTTON_TEST, LocaleController.getString(R.string.InuTranslationTest)))
         }
@@ -261,13 +260,10 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
     }
 
     private fun showProviderDialog() {
-        val builtIn = listOf(
-            R.string.InuTranslationProviderGoogle,
-            R.string.InuTranslationProviderMicrosoft,
-            R.string.InuTranslationProviderAi,
-        ).map { RadioDialogBuilder.Item(LocaleController.getString(it)) }
+        val services = BuiltInTranslationHelper.SERVICES
+        val builtIn = services.map { RadioDialogBuilder.Item(LocaleController.getString(BuiltInTranslationHelper.name(it))) }
         var items = builtIn
-        var selectedIndex = InuConfig.TRANSLATION_ENGINE.value.coerceIn(0, builtIn.lastIndex)
+        var selectedIndex = services.indexOf(InuConfig.TRANSLATION_ENGINE.value).coerceAtLeast(0)
         // #if PLUGINS
         val providers = PluginTranslation.providers
         items = builtIn + providers.map { RadioDialogBuilder.Item(it.name, LocaleController.formatString(R.string.InuTranslationProviderFromPlugin, it.session.manifest.name)) }
@@ -280,7 +276,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
             .setTitle(LocaleController.getString(R.string.InuTranslationProvider))
             .setItems(items, selectedIndex) { _, index ->
                 if (index < builtIn.size) {
-                    InuConfig.TRANSLATION_ENGINE.value = index
+                    InuConfig.TRANSLATION_ENGINE.value = services[index]
                     InuConfig.TRANSLATION_PROVIDER.value = ""
                 }
                 // #if PLUGINS
@@ -330,26 +326,29 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
     }
 
     private fun editAiKey() {
+        val service = BuiltInTranslationHelper.aiService() ?: return
         showInputDialog(
             fragment = this,
             title = LocaleController.getString(R.string.InuTranslationAiKey),
             hint = LocaleController.getString(R.string.InuTranslationAiKeyHint),
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
         ) { text ->
-            InuConfig.TRANSLATION_AI_KEY.value = text
+            service.key.value = text
             listView?.adapter?.update(true)
             true
         }
     }
 
     private fun editAiModel() {
+        val service = BuiltInTranslationHelper.aiService() ?: return
         showInputDialog(
             fragment = this,
             title = LocaleController.getString(R.string.InuTranslationAiModel),
-            initialText = InuConfig.TRANSLATION_AI_MODEL.value,
+            hint = LocaleController.getString(R.string.InuTranslationAiModelHint),
+            initialText = service.model.value,
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
         ) { text ->
-            InuConfig.TRANSLATION_AI_MODEL.value = text
+            service.model.value = text
             listView?.adapter?.update(true)
             true
         }

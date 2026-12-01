@@ -303,7 +303,7 @@
     <string name="InuTranslationProviderFromPlugin">از %1$s</string>
     <string name="InuTranslationProviderUnavailable">در دسترس نیست</string>
     <string name="InuTranslationProviderMicrosoft">Microsoft Translator</string>
-    <string name="InuTranslationProviderAi">هوش مصنوعی (کلید خودتان)</string>
+    <string name="InuTranslationProviderAi">هوش مصنوعی دلخواه</string>
     <string name="InuTranslationMicrosoftFallback">اگر Google جواب نداد، از Microsoft استفاده شود</string>
     <string name="InuTranslationMicrosoftFallbackInfo">وقتی Google جواب ندهد، متن برای Microsoft فرستاده می‌شود. هر دو سرویس رایگان و غیررسمی‌اند و ممکن است هر زمان از کار بیفتند.</string>
     <string name="InuTranslationMicrosoftInfo">سرویسی رایگان و غیررسمی که ممکن است هر زمان از کار بیفتد.</string>
@@ -311,8 +311,9 @@
     <string name="InuTranslationAiKey">کلید API</string>
     <string name="InuTranslationAiKeyHint">کلید تازه (خالی یعنی حذف)</string>
     <string name="InuTranslationAiModel">مدل</string>
+    <string name="InuTranslationAiModelHint">نام مدل، همان‌طور که سرویس نوشته</string>
     <string name="InuTranslationAiNotSet">تنظیم نشده</string>
-    <string name="InuTranslationAiInfo">با سرویس‌های سازگار با OpenAI کار می‌کند. متنی که ترجمه می‌کنید، از جمله پیام‌های خصوصی، به این آدرس فرستاده می‌شود و سرویس ممکن است بابت آن هزینه بگیرد یا نگهش دارد. کلید فقط روی همین دستگاه می‌ماند و پشتیبان‌گیری یا همگام‌سازی نمی‌شود.</string>
+    <string name="InuTranslationAiInfo">متنی که ترجمه می‌کنید، از جمله پیام‌های خصوصی، به این سرویس هوش مصنوعی فرستاده می‌شود و ممکن است بابت آن هزینه بگیرد یا نگهش دارد. کلید فقط روی همین دستگاه می‌ماند و پشتیبان‌گیری یا همگام‌سازی نمی‌شود.</string>
     <string name="InuTranslationTest">آزمایش سرویس</string>
     <string name="InuTranslationTestPassed">سرویس کار می‌کند</string>
     <string name="InuTranslationTestFailed">سرویس جواب نداد</string>

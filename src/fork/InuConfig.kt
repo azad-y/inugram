@@ -1056,6 +1056,19 @@ object InuConfig {
     @JvmField
     val TRANSLATION_AI_MODEL = StringItem("translation_ai_model", "", exportable = false)
 
+    // a key and model for each preset service: a key is only good where it was issued
+    @JvmField
+    val TRANSLATION_OPENAI_KEY = StringItem("translation_openai_key", "", exportable = false)
+
+    @JvmField
+    val TRANSLATION_OPENAI_MODEL = StringItem("translation_openai_model", "", exportable = false)
+
+    @JvmField
+    val TRANSLATION_GROK_KEY = StringItem("translation_grok_key", "", exportable = false)
+
+    @JvmField
+    val TRANSLATION_GROK_MODEL = StringItem("translation_grok_model", "", exportable = false)
+
     @JvmField
     val ACCOUNT_ORDER = StringItem("account_order", "", exportable = false)
 

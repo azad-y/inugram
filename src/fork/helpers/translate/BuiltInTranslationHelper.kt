@@ -17,13 +17,29 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * The translation services built into the app: Google and Microsoft without a key, or an AI
- * service of the user's own. None needs Telegram Premium or a plugin.
+ * The translation services built into the app: Google and Microsoft without a key, or OpenAI,
+ * Grok or another AI service with the user's own key. None needs Telegram Premium or a plugin.
  */
 object BuiltInTranslationHelper {
     const val GOOGLE = 0
     const val MICROSOFT = 1
     const val AI = 2
+    const val OPENAI = 3
+    const val GROK = 4
+
+    /** in the order they are offered */
+    val SERVICES = listOf(GOOGLE, MICROSOFT, OPENAI, GROK, AI)
+
+    /** [address] is null where the user types it */
+    class AiService(val address: String?, val key: InuConfig.StringItem, val model: InuConfig.StringItem)
+
+    /** the settings of the selected service, if it is an AI one */
+    fun aiService(): AiService? = when (InuConfig.TRANSLATION_ENGINE.value) {
+        AI -> AiService(null, InuConfig.TRANSLATION_AI_KEY, InuConfig.TRANSLATION_AI_MODEL)
+        OPENAI -> AiService("https://api.openai.com/v1", InuConfig.TRANSLATION_OPENAI_KEY, InuConfig.TRANSLATION_OPENAI_MODEL)
+        GROK -> AiService("https://api.x.ai/v1", InuConfig.TRANSLATION_GROK_KEY, InuConfig.TRANSLATION_GROK_MODEL)
+        else -> null
+    }
 
     private class Call {
         val futures: MutableList<Future<*>> = Collections.synchronizedList(mutableListOf())
@@ -38,21 +54,23 @@ object BuiltInTranslationHelper {
     private val calls = ConcurrentHashMap<Long, Call>()
     private val googleCooldown = Cooldown(60_000) { SystemClock.elapsedRealtime() }
 
-    /** string resource naming the selected service */
-    fun selectedName(): Int = when (InuConfig.TRANSLATION_ENGINE.value) {
+    /** string resource naming a service */
+    fun name(service: Int): Int = when (service) {
         MICROSOFT -> R.string.InuTranslationProviderMicrosoft
+        OPENAI -> R.string.InuTranslationProviderOpenAi
+        GROK -> R.string.InuTranslationProviderGrok
         AI -> R.string.InuTranslationProviderAi
         else -> R.string.InuTranslationProviderGoogle
     }
 
-    private fun selectedEngine(): TranslationEngine = when (InuConfig.TRANSLATION_ENGINE.value) {
-        MICROSOFT -> MicrosoftEngine
-        AI -> AiEngine(
-            InuConfig.TRANSLATION_AI_URL.value,
-            InuConfig.TRANSLATION_AI_KEY.value,
-            InuConfig.TRANSLATION_AI_MODEL.value,
-        )
-        else -> GoogleEngine
+    fun selectedName(): Int = name(InuConfig.TRANSLATION_ENGINE.value)
+
+    private fun selectedEngine(): TranslationEngine {
+        val ai = aiService()
+        if (ai != null) {
+            return AiEngine(ai.address ?: InuConfig.TRANSLATION_AI_URL.value, ai.key.value, ai.model.value)
+        }
+        return if (InuConfig.TRANSLATION_ENGINE.value == MICROSOFT) MicrosoftEngine else GoogleEngine
     }
 
     private fun chain(cancelled: () -> Boolean): TranslationChain {
