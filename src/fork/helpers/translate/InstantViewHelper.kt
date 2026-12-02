@@ -1,10 +1,13 @@
 package desu.inugram.helpers.translate
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.URLSpan
 import desu.inugram.InuConfig
+import desu.inugram.core.translate.PersianText
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LanguageDetector
 import org.telegram.messenger.LocaleController
@@ -32,6 +35,8 @@ object InstantViewHelper {
     private const val MAX_ENTRIES_PER_REQUEST = 20
     private const val MAX_SYMBOLS_PER_ENTRY = 4_000
     private const val SAMPLE_LIMIT = 2_000
+    private const val MAX_OFFLINE_SYMBOLS = 100_000
+    private const val OFFLINE_TRANSLATOR_PACKAGE = "dev.davidv.translator"
 
     @JvmStatic
     fun shouldHideBlock(block: TL_iv.PageBlock?): Boolean {
@@ -112,6 +117,49 @@ object InstantViewHelper {
                 it.alpha = 0.5f
             }
         }
+        if (InuConfig.INSTANT_VIEW_OFFLINE_TRANSLATE.value && !PersianText.isMostly(collectSample(page))) {
+            o.add(R.drawable.msg_translate, LocaleController.getString(R.string.InuInstantViewOfflineTranslate)) {
+                sendToOfflineTranslator(viewer, page)
+            }
+        }
+    }
+
+    /** Offline Translator reads the text of an ACTION_SEND. The intent names its package, so no chooser lists other apps. */
+    private fun sendToOfflineTranslator(viewer: ArticleViewer, page: TLRPC.WebPage) {
+        val text = collectText(page)
+        if (text.isBlank()) return
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            setPackage(OFFLINE_TRANSLATOR_PACKAGE)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            (viewer.actionBar?.context ?: return).startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            bulletin(viewer)
+                .createErrorBulletin(LocaleController.getString(R.string.InuOfflineTranslatorMissing))
+                .show()
+        }
+    }
+
+    private fun collectText(page: TLRPC.WebPage): String {
+        val sb = StringBuilder()
+        val blocks = page.cached_page?.blocks ?: return ""
+        val visitor = object : Visitor {
+            override fun rich(root: TL_iv.RichText): Boolean {
+                appendPlain(root, sb)
+                sb.append("\n\n")
+                return sb.length < MAX_OFFLINE_SYMBOLS
+            }
+
+            override fun str(s: String): Boolean {
+                sb.append(s).append("\n\n")
+                return sb.length < MAX_OFFLINE_SYMBOLS
+            }
+        }
+        for (block in blocks) if (!walkBlock(block, visitor)) break
+        // an intent travels through a transaction of about 1 MB
+        return sb.take(MAX_OFFLINE_SYMBOLS).toString().trim()
     }
 
     private fun ensureDetected(state: State) {

@@ -1028,6 +1028,9 @@ object InuConfig {
     val IN_PLACE_TRANSLATION = BoolItem("in_place_translation", true)
 
     @JvmField
+    val INSTANT_VIEW_OFFLINE_TRANSLATE = BoolItem("instant_view_offline_translate", false)
+
+    @JvmField
     val TRANSLATE_WEB_PREVIEWS = BoolItem("translate_web_previews", true)
 
     @JvmField

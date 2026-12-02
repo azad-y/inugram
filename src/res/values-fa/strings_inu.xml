@@ -289,6 +289,8 @@
     <string name="InuTranslateAutoDetectLangInfo">وقتی زبان پیام در فهرست «ترجمه نکن» باشد، زبان آن خودکار تشخیص داده می‌شود و گزینه‌ی ترجمه از منو پنهان می‌شود.\nممکن است باز شدن منو کمی کندتر شود.</string>
     <string name="InuTranslateInstantView">ترجمه‌ی صفحه</string>
     <string name="InuInstantViewShowOriginal">نمایش متن اصلی</string>
+    <string name="InuInstantViewOfflineTranslate">ترجمهٔ آفلاین (منوی Instant View)</string>
+    <string name="InuOfflineTranslatorMissing">برنامهٔ Offline Translator نصب نیست</string>
     <string name="InuTranslating">در حال ترجمه…</string>
     <string name="InuNothingToTranslate">هیچ پیام قابل‌ترجمه‌ای انتخاب نشده است.</string>
     <string name="InuAlreadyInTargetLanguage">این پیام از قبل به %1$s است.</string>

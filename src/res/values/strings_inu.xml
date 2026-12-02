@@ -293,6 +293,8 @@
     <string name="InuTranslateAutoDetectLangInfo">When the message language is in the DNT list, its language is automatically detected and the menu item is hidden.\nThis might cause the menu to open a bit slower.</string>
     <string name="InuTranslateInstantView">Translate page</string>
     <string name="InuInstantViewShowOriginal">Show original</string>
+    <string name="InuInstantViewOfflineTranslate">Translate offline (Instant View menu)</string>
+    <string name="InuOfflineTranslatorMissing">Offline Translator is not installed</string>
     <string name="InuTranslating">Translating…</string>
     <string name="InuNothingToTranslate">No translatable messages selected.</string>
     <string name="InuAlreadyInTargetLanguage">This message is already in %1$s.</string>

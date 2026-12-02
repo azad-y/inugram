@@ -157,7 +157,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - three-dot menu in shared media selection mode (save, gallery, no-quote forward, plugin actions)
 - in-place message translation, with optional web preview translation, original-text appending and on-device source-language auto-detection (hides Translate when already in your language)
 - built-in translation services without Premium: Google Translate with retries and an optional (on by default) fallback to Microsoft Translator, Microsoft Translator on its own, or OpenAI, Grok or any OpenAI-compatible AI service with your own API key and model; a button tests the selected one
-- instant view pages translator
+- instant view pages translator, with an optional (off by default) "Translate offline" menu item that sends the article text to the Offline Translator app when it is not mostly Persian
 - show original time/date in the forwarded header, with regular, icon-only label, and compact one-line modes
 - show forward count next to the view count on channel posts
 - long-tap forward bar (above input) to cycle between regular / without sender / without caption

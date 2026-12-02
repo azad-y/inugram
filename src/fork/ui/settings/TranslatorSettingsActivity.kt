@@ -92,6 +92,12 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         )
         items.add(
             UItem.asCheck(
+                TOGGLE_INSTANT_VIEW_OFFLINE,
+                LocaleController.getString(R.string.InuInstantViewOfflineTranslate),
+            ).setChecked(InuConfig.INSTANT_VIEW_OFFLINE_TRANSLATE.value)
+        )
+        items.add(
+            UItem.asCheck(
                 TOGGLE_AUTO_TRANSLATE_CHANNELS,
                 LocaleController.getString(R.string.InuAutoTranslateChannels),
             ).setChecked(InuConfig.AUTO_TRANSLATE_CHANNELS.value)
@@ -121,6 +127,11 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_TRANSLATE_WEB_PREVIEWS -> {
                 val new = InuConfig.TRANSLATE_WEB_PREVIEWS.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+            }
+
+            TOGGLE_INSTANT_VIEW_OFFLINE -> {
+                val new = InuConfig.INSTANT_VIEW_OFFLINE_TRANSLATE.toggle()
                 (view as? TextCheckCell)?.isChecked = new
             }
 
@@ -397,6 +408,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_IN_PLACE_TRANSLATION = InuUtils.generateId()
         private val TOGGLE_TRANSLATE_WEB_PREVIEWS = InuUtils.generateId()
         private val TOGGLE_AUTO_TRANSLATE_CHANNELS = InuUtils.generateId()
+        private val TOGGLE_INSTANT_VIEW_OFFLINE = InuUtils.generateId()
         private val TOGGLE_KEEP_ORIGINAL = InuUtils.generateId()
         private val TOGGLE_AUTO_DETECT_LANG = InuUtils.generateId()
         private val TOGGLE_SHOW_TRANSLATE_BUTTON = InuUtils.generateId()
@@ -428,6 +440,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("do-not-translate", R.string.DoNotTranslate, BUTTON_DO_NOT_TRANSLATE),
                 SearchRegistry.Entry("in-place-translation", R.string.InuInPlaceTranslation, TOGGLE_IN_PLACE_TRANSLATION),
                 SearchRegistry.Entry("translate-web-previews", R.string.InuTranslateWebPreviews, TOGGLE_TRANSLATE_WEB_PREVIEWS),
+                SearchRegistry.Entry("instant-view-offline-translate", R.string.InuInstantViewOfflineTranslate, TOGGLE_INSTANT_VIEW_OFFLINE),
                 SearchRegistry.Entry("auto-translate-channels", R.string.InuAutoTranslateChannels, TOGGLE_AUTO_TRANSLATE_CHANNELS),
                 SearchRegistry.Entry("keep-original-after-translation", R.string.InuKeepOriginalAfterTranslation, TOGGLE_KEEP_ORIGINAL),
                 SearchRegistry.Entry("translate-auto-detect-lang", R.string.InuTranslateAutoDetectLang, TOGGLE_AUTO_DETECT_LANG),
