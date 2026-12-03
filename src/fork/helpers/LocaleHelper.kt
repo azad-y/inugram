@@ -5,6 +5,7 @@ import android.content.res.Resources
 import androidx.annotation.PluralsRes
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import desu.inugram.helpers.security.ParanoiaHelper
@@ -32,6 +33,84 @@ object LocaleHelper {
     // stock keys added in a stock release before Telegram's own language packs have them. the fork's
     // values-<lang> entry is used only when one exists for the selected language, so every other
     // language keeps showing Telegram's pack
+    // release builds may shorten resource entry names, so lookups by res id must work without the name
+    private val stockSupplementIds: Set<Int> by lazy {
+        setOf(
+            R.string.SpeechToTextTitle,
+            R.string.SpeechToTextSettingsSubtitle,
+            R.string.SpeechToTextDictationRowSubtitle,
+            R.string.SpeechToTextTranscriptionHeader,
+            R.string.SpeechToTextTranscriptionOnDevice,
+            R.string.SpeechToTextTranscriptionCloud,
+            R.string.SpeechToTextTranscriptionInfo,
+            R.string.SpeechToTextTranscriptionCloudPremium,
+            R.string.SpeechToTextSettings,
+            R.string.SpeechToTextAutoDetect,
+            R.string.SpeechToTextInformerDictationText,
+            R.string.SpeechToTextInformerCaptionsText,
+            R.string.SpeechToTextInformerPrivateTitle,
+            R.string.SpeechToTextInformerPrivateText,
+            R.string.SpeechToTextLangDownloaded,
+            R.string.SpeechToTextLangDownloading,
+            R.string.SpeechToTextLiveText,
+            R.string.SpeechToTextLiveTextInfo,
+            R.string.SpeechToTextOnDevice2,
+            R.string.SpeechToTextDictationHeader,
+            R.string.SpeechToTextPageTitle,
+            R.string.SpeechToTextOnDeviceInfo,
+            R.string.SpeechToTextLearnMore,
+            R.string.SpeechToTextLanguages,
+            R.string.SpeechToTextDeleteModels,
+            R.string.SpeechToTextDeleteTranscriptions,
+            R.string.SpeechToTextTranscriptionsDeleted_one,
+            R.string.SpeechToTextTranscriptionsDeleted_other,
+            R.string.SpeechToTextDownload,
+            R.string.SpeechToTextUpdate,
+            R.string.SpeechToTextAccNotDownloaded,
+            R.string.SpeechToTextAccDownloading,
+            R.string.SpeechToTextAccDownloaded,
+            R.string.SpeechToTextAccUpdateAvailable,
+            R.string.SpeechToTextAccVariants,
+            R.string.AccDescrHoldToDictate,
+            R.string.SpeechToTextPrivacyTitle,
+            R.string.SpeechToTextPrivacySubtitle,
+            R.string.SpeechToTextPrivacyOnPhone,
+            R.string.SpeechToTextPrivacyOnPhoneText,
+            R.string.SpeechToTextPrivacyNothingLeaves,
+            R.string.SpeechToTextPrivacyNothingLeavesText,
+            R.string.SpeechToTextPrivacyCompact,
+            R.string.SpeechToTextPrivacyCompactText,
+            R.string.SpeechToTextPrivacyFully,
+            R.string.SpeechToTextPrivacyFullyText,
+            R.string.SpeechToTextPrivacyModels,
+            R.string.SpeechToTextPrivacyModelsText,
+            R.string.SpeechToTextPrivacyLanguages,
+            R.string.SpeechToTextPrivacyLanguagesText,
+            R.string.SpeechToTextPlateTitle,
+            R.string.SpeechToTextCaptionsPlateTitle,
+            R.string.SpeechToTextLearnMorePlain,
+            R.string.SpeechToTextLearnMoreLink,
+            R.string.SpeechToTextPrivacyDemo,
+            R.string.SpeechToTextListening,
+            R.string.SpeechToTextDownloadingModel,
+            R.string.SpeechToTextDownloadingModels,
+            R.string.SpeechToTextDownloadProgress,
+            R.string.SpeechToTextDetecting,
+            R.string.SpeechToTextNoText,
+            R.string.SpeechToTextEnhance,
+            R.string.SpeechToTextEnhancing,
+            R.string.SpeechToTextApplyingStyle,
+            R.string.SpeechToTextAllStyles,
+            R.string.SpeechToTextSendAsText,
+            R.string.SpeechToTextLiveCaptions,
+            R.string.SpeechToTextLiveCaptionsOn,
+            R.string.SpeechToTextLiveCaptionsOff,
+            R.string.VideoPlayerLiveCaptions,
+            R.string.VideoPlayerLiveCaptionsOn,
+            R.string.VideoPlayerLiveCaptionsOff
+        )
+    }
+
     private fun isStockSupplement(key: String?): Boolean {
         if (key == null) return false
         return key.startsWith("SpeechToText") ||
@@ -49,7 +128,7 @@ object LocaleHelper {
     @JvmStatic
     fun getLocalString(key: String?, res: Int): String? {
         val name = key ?: getResourceName(res)
-        if (isStockSupplement(name)) return getSupplementString(name!!, res)
+        if (res in stockSupplementIds || isStockSupplement(name)) return getSupplementString(name.orEmpty(), res)
         if (!isLocalOnlyString(name)) return null
         disguiseName(name)?.let { return it }
         val ctx = ApplicationLoader.applicationContext ?: return null
