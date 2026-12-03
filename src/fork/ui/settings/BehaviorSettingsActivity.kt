@@ -322,7 +322,7 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_JALALI_DATES -> {
                 val new = InuConfig.JALALI_DATES.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_JALALI_PERSIAN_DIGITS -> {

@@ -256,7 +256,7 @@ class AnnoyancesSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_HIDE_CHANNEL_POST_SHARE_BUTTON -> {
                 val new = InuConfig.HIDE_CHANNEL_POST_SHARE_BUTTON.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 softRebuild()
             }
 
