@@ -61,6 +61,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - in-app updater - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)*
 - 🐶 crash report sheet: catches uncaught exceptions, offers to share the log on next launch, posts a tap-to-restart notification
 - keep search query after picking a result in peer selection screens
+- Persian translation of the stock Speech to Text settings (voice message transcription, dictation, live captions) until Telegram's own Persian pack has them; other languages are untouched
 
 ## dialogs list / main page
 

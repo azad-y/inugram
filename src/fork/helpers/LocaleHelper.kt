@@ -29,9 +29,27 @@ object LocaleHelper {
             key == "AppUpdateBeta"
     }
 
+    // stock keys added in a stock release before Telegram's own language packs have them. the fork's
+    // values-<lang> entry is used only when one exists for the selected language, so every other
+    // language keeps showing Telegram's pack
+    private fun isStockSupplement(key: String?): Boolean {
+        if (key == null) return false
+        return key.startsWith("SpeechToText") ||
+            key.startsWith("VideoPlayerLiveCaptions") ||
+            key == "AccDescrHoldToDictate"
+    }
+
+    private fun getSupplementString(name: String, res: Int): String? {
+        val ctx = ApplicationLoader.applicationContext ?: return null
+        val id = if (res != 0) res else ctx.resources.getIdentifier(name, "string", ctx.packageName)
+        if (id == 0) return null
+        return resolve(requireTranslation = true) { it.getString(id) }
+    }
+
     @JvmStatic
     fun getLocalString(key: String?, res: Int): String? {
         val name = key ?: getResourceName(res)
+        if (isStockSupplement(name)) return getSupplementString(name!!, res)
         if (!isLocalOnlyString(name)) return null
         disguiseName(name)?.let { return it }
         val ctx = ApplicationLoader.applicationContext ?: return null
@@ -86,7 +104,7 @@ object LocaleHelper {
         }
     }
 
-    private fun resolve(get: (Resources) -> String): String? {
+    private fun resolve(requireTranslation: Boolean = false, get: (Resources) -> String): String? {
         if (!ensureCache()) return null
         val def = try {
             get(cachedDefault!!)
@@ -101,7 +119,7 @@ object LocaleHelper {
             }
             if (v != def) return v
         }
-        return def
+        return if (requireTranslation) null else def
     }
 
     @Synchronized
