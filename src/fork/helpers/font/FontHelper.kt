@@ -47,6 +47,7 @@ object FontHelper {
     private val typefaceDefaultBoldField = Typeface::class.java.getDeclaredField("DEFAULT_BOLD")
     private val typefaceMonospaceField = Typeface::class.java.getDeclaredField("MONOSPACE")
     private val typefaceSansSerifField = Typeface::class.java.getDeclaredField("SANS_SERIF")
+    private val typefaceSerifField = Typeface::class.java.getDeclaredField("SERIF")
 
     fun init(context: Context) {
         FontLibrary.loadStorage(context)
@@ -59,6 +60,7 @@ object FontHelper {
             typefaceDefaultBoldField.isAccessible = true
             typefaceMonospaceField.isAccessible = true
             typefaceSansSerifField.isAccessible = true
+            typefaceSerifField.isAccessible = true
         } catch (_: Exception) {
         }
     }
@@ -270,6 +272,9 @@ object FontHelper {
         AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM_ITALIC -> 500 to true
         "fonts/ritalic.ttf" -> 400 to true
         "fonts/rcondensedbold.ttf" -> 700 to false
+        // Instant View headings: Merriweather has no Persian glyphs, so they fell back to the system font
+        AndroidUtilities.TYPEFACE_MERRIWEATHER_BOLD -> 700 to false
+        "fonts/mw_bolditalic.ttf" -> 700 to true
         else -> null
     }
 
@@ -321,9 +326,11 @@ object FontHelper {
             installStatic(typefaceDefaultField, regular)
             installStatic(typefaceDefaultBoldField, bold)
             installStatic(typefaceSansSerifField, regular)
+            // Instant View's "Serif" option
+            installStatic(typefaceSerifField, regular)
             for (k in arrayOf(
                 "sans-serif", "sans-serif-light", "sans-serif-thin",
-                "sans-serif-condensed", "sans-serif-condensed-light"
+                "sans-serif-condensed", "sans-serif-condensed-light", "serif"
             )) map?.put(k, regular)
             for (k in arrayOf("sans-serif-medium", "sans-serif-black")) map?.put(k, bold)
         }
