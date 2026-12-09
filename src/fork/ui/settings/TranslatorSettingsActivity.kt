@@ -295,6 +295,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
                 // #endif
                 listView?.adapter?.update(true)
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateSearchSettings)
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.newsSettingsUpdated)
             }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .create()
