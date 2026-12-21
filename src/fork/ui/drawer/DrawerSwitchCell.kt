@@ -11,7 +11,6 @@ import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import android.widget.TextView
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.LocaleController
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.LayoutHelper
@@ -25,7 +24,8 @@ class DrawerSwitchCell(context: Context) : FrameLayout(context) {
     private val checkBox: Switch
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private val isRTL get() = LocaleController.isRTL
+    // the other drawer rows are laid out start-to-end (icon, text, trailing control), so mirroring only this row misplaces the switch
+    private val isRTL = false
 
     var onSwitchToggled: ((switchView: View, checked: Boolean) -> Unit)? = null
 
