@@ -1080,4 +1080,9 @@
     <string name="InuSleepTimer">تایمر خواب</string>
     <string name="InuSleepTimerMinutes">%1$d دقیقه</string>
     <string name="InuSleepTimerOff">خاموش کردن تایمر</string>
+    <string name="InuSpeedFaster">تندتر</string>
+    <string name="InuSpeedSlower">کندتر</string>
+    <string name="InuPodcastPosition">موقعیت پخش</string>
+    <string name="InuPodcastVolume">بلندی صدا</string>
+    <string name="InuPodcastPlaylist">فهرست پخش</string>
 </resources>

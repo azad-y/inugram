@@ -1141,4 +1141,9 @@
     <string name="InuSleepTimer">Sleep timer</string>
     <string name="InuSleepTimerMinutes">%1$d minutes</string>
     <string name="InuSleepTimerOff">Turn off</string>
+    <string name="InuSpeedFaster">Faster</string>
+    <string name="InuSpeedSlower">Slower</string>
+    <string name="InuPodcastPosition">Position</string>
+    <string name="InuPodcastVolume">Volume</string>
+    <string name="InuPodcastPlaylist">Playlist</string>
 </resources>

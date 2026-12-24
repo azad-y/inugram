@@ -5,8 +5,12 @@ Subject: podcast player: skip buttons, sleep timer and per-podcast speed
 
 ---
  .../telegram/messenger/MediaController.java   |  2 ++
+ .../java/org/telegram/ui/ChatActivity.java    |  2 +-
  .../ui/Components/AudioPlayerAlert.java       | 30 ++++++++++++-------
- 2 files changed, 21 insertions(+), 11 deletions(-)
+ .../ui/Components/FragmentContextView.java    |  4 +--
+ .../java/org/telegram/ui/LaunchActivity.java  |  2 +-
+ .../java/org/telegram/ui/ProfileActivity.java |  2 +-
+ 6 files changed, 26 insertions(+), 16 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 index 0000000..0000000 100644
@@ -28,6 +32,19 @@ index 0000000..0000000 100644
                          if (Math.abs(currentMusicPlaybackSpeed - 1.0f) > 0.001f) {
                              audioPlayer.setPlaybackSpeed(Math.round(currentMusicPlaybackSpeed * 10f) / 10f);
                          }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -39116,7 +39116,7 @@ public class ChatActivity extends BaseFragment implements
+                     cell.resetPressedLink(-1);
+                 }
+                 if (!messageObject.isVoice()) {
+-                    showDialog(new AudioPlayerAlert(getContext(), themeDelegate));
++                    showDialog(desu.inugram.helpers.media.PodcastPlayerHelper.createPlayer(getContext(), themeDelegate));
+                 }
+             } else if (str.startsWith("tonaddress:")) {
+                 didPressTonAddress(cell, url, str.substring(11));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
@@ -127,3 +144,45 @@ index 0000000..0000000 100644
              } else {
                  ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
                  playerShadow.setVisibility(View.VISIBLE);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
+@@ -770,9 +770,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+                     if (messageObject.isMusic()) {
+                         final Activity activity = AndroidUtilities.findActivity(getContext());
+                         if (activity instanceof LaunchActivity) {
+-                            new AudioPlayerAlert(activity, resourcesProvider).show();
++                            desu.inugram.helpers.media.PodcastPlayerHelper.createPlayer(activity, resourcesProvider).show();
+                         } else if (AndroidUtilities.isContextSafe(LaunchActivity.instance)) {
+-                            new AudioPlayerAlert(LaunchActivity.instance, resourcesProvider).show();
++                            desu.inugram.helpers.media.PodcastPlayerHelper.createPlayer(LaunchActivity.instance, resourcesProvider).show();
+                         }
+                     } else {
+                         long dialogId = 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -3209,7 +3209,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+             } else if (showPlayer) {
+                 if (!actionBarLayout.getFragmentStack().isEmpty()) {
+                     BaseFragment fragment = actionBarLayout.getFragmentStack().get(0);
+-                    fragment.showDialog(new AudioPlayerAlert(this, null));
++                    fragment.showDialog(desu.inugram.helpers.media.PodcastPlayerHelper.createPlayer(this, null));
+                 }
+                 pushOpened = false;
+             } else if (showLocations) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -4384,7 +4384,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     MediaController.getInstance().getPlaylist().clear();
+                     MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);
+                     if (!sameList) MediaController.getInstance().playMessage(savedMusicList.list.get(0));
+-                    showDialog(new AudioPlayerAlert(getContext(), getResourceProvider()));
++                    showDialog(desu.inugram.helpers.media.PodcastPlayerHelper.createPlayer(getContext(), getResourceProvider()));
+                 }
+             });
+ 
