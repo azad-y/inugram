@@ -13,7 +13,7 @@ import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BackupImageView
-import org.telegram.ui.Components.SimpleTextView
+import org.telegram.ui.ActionBar.SimpleTextView
 
 /**
  * Rearranges the stock player for podcasts: large cover on the right, texts and a
