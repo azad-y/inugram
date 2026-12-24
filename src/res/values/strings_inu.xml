@@ -1144,6 +1144,5 @@
     <string name="InuSpeedFaster">Faster</string>
     <string name="InuSpeedSlower">Slower</string>
     <string name="InuPodcastPosition">Position</string>
-    <string name="InuPodcastVolume">Volume</string>
     <string name="InuPodcastPlaylist">Playlist</string>
 </resources>

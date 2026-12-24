@@ -1083,6 +1083,5 @@
     <string name="InuSpeedFaster">تندتر</string>
     <string name="InuSpeedSlower">کندتر</string>
     <string name="InuPodcastPosition">موقعیت پخش</string>
-    <string name="InuPodcastVolume">بلندی صدا</string>
     <string name="InuPodcastPlaylist">فهرست پخش</string>
 </resources>

@@ -58,7 +58,6 @@ class PodcastPlayerDialog(
 ) : Dialog(context, android.R.style.Theme_Black_NoTitleBar) {
 
     private val controller get() = MediaController.getInstance()
-    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private lateinit var background: GradientDrawable
     private lateinit var cover: BackupImageView
@@ -71,7 +70,6 @@ class PodcastPlayerDialog(
     private lateinit var remainingView: TextView
     private lateinit var speedView: TextView
     private lateinit var playView: PlayPauseView
-    private lateinit var volumeBar: SeekBar
     private lateinit var sleepView: TextView
 
     private var shownMessage: MessageObject? = null
@@ -79,7 +77,6 @@ class PodcastPlayerDialog(
     private var tintedCover: Bitmap? = null
     private var shownPaused: Boolean? = null
     private var seeking = false
-    private var changingVolume = false
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -121,7 +118,7 @@ class PodcastPlayerDialog(
 
     private fun circleSelector() = Theme.createSelectorDrawable(0x22ffffff, 1)
 
-    private fun bar() = SeekBar(context).apply {
+    private fun progressBar() = SeekBar(context).apply {
         progressTintList = ColorStateList.valueOf(0xccffffff.toInt())
         progressBackgroundTintList = ColorStateList.valueOf(0x66ffffff)
         thumbTintList = ColorStateList.valueOf(Color.WHITE)
@@ -133,7 +130,7 @@ class PodcastPlayerDialog(
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            // same arrangement in right-to-left languages: time and rewind stay on the left
+            // fixed arrangement in every language; only the progress bar runs right to left
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             background = this@PodcastPlayerDialog.background
         }
@@ -207,7 +204,9 @@ class PodcastPlayerDialog(
         info.addView(more, LayoutHelper.createLinear(36, 36, Gravity.CENTER_VERTICAL, 12, 0, 0, 0))
         root.addView(info, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 28, 8, 28, 0))
 
-        seekBar = bar().apply {
+        seekBar = progressBar().apply {
+            // fills from right to left; touches are mirrored along with the drawing
+            scaleX = -1f
             max = SEEK_STEPS
             contentDescription = LocaleController.getString(R.string.InuPodcastPosition)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -229,9 +228,10 @@ class PodcastPlayerDialog(
 
         val times = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         elapsedView = label(12f, 150)
-        remainingView = label(12f, 150).apply { gravity = Gravity.RIGHT }
-        times.addView(elapsedView, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f))
+        remainingView = label(12f, 150)
+        elapsedView.gravity = Gravity.RIGHT
         times.addView(remainingView, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f))
+        times.addView(elapsedView, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f))
         root.addView(times, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 28, 0, 28, 0))
 
         // speed | -15 | play | +15 | empty, so that play stays centered
@@ -267,37 +267,6 @@ class PodcastPlayerDialog(
         })
         addControl(View(context))
         root.addView(controls, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 12, 12, 12, 0))
-
-        val volume = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        volumeBar = bar().apply {
-            max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * VOLUME_SCALE
-            contentDescription = LocaleController.getString(R.string.InuPodcastVolume)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                    if (!fromUser) return
-                    try {
-                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, (progress / VOLUME_SCALE.toFloat()).roundToInt(), 0)
-                    } catch (e: SecurityException) {
-                        // refused while do-not-disturb is on
-                    }
-                }
-
-                override fun onStartTrackingTouch(seekBar: SeekBar) {
-                    changingVolume = true
-                }
-
-                override fun onStopTrackingTouch(seekBar: SeekBar) {
-                    changingVolume = false
-                }
-            })
-        }
-        volume.addView(label(14f, 200).apply { text = "🔈" })
-        volume.addView(volumeBar, LayoutHelper.createLinear(0, 36, 1f))
-        volume.addView(label(14f, 200).apply { text = "🔊" })
-        root.addView(volume, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 28, 8, 28, 0))
 
         val bottom = FrameLayout(context)
         sleepView = label(14f, 180, true).apply {
@@ -368,9 +337,6 @@ class PodcastPlayerDialog(
             showTimes(message.audioProgress, duration)
         }
         speedView.text = speedLabel(controller.getPlaybackSpeed(true))
-        if (!changingVolume) {
-            volumeBar.progress = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) * VOLUME_SCALE
-        }
         sleepView.text = "☾ " + PodcastPlayerHelper.sleepLabel()
     }
 
@@ -536,7 +502,6 @@ class PodcastPlayerDialog(
     private companion object {
         const val DEFAULT_COLOR = 0xff174a63.toInt()
         const val SEEK_STEPS = 10_000
-        const val VOLUME_SCALE = 100
         val SPEEDS = floatArrayOf(0.8f, 1f, 1.3f, 1.5f, 1.8f, 2f)
 
         fun speedLabel(speed: Float): String {
