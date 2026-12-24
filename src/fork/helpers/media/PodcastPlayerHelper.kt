@@ -1,6 +1,5 @@
 package desu.inugram.helpers.media
 
-import android.app.Dialog
 import android.content.Context
 import android.os.SystemClock
 import android.util.TypedValue
@@ -18,7 +17,6 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Components.AudioPlayerAlert
 import org.telegram.ui.Components.LayoutHelper
 
 /** Extra controls of the stock music player for long tracks: skip, sleep timer, per-podcast speed. */
@@ -27,7 +25,7 @@ object PodcastPlayerHelper {
 
     // stock keeps the playback position and the speed button from this length on
     private const val MIN_DURATION_SEC = 10 * 60
-    const val SKIP_MS = 15_000L
+    private const val SKIP_MS = 15_000L
     private val SLEEP_MINUTES = intArrayOf(5, 15, 30, 45, 60)
 
     private var sleepAt = 0L
@@ -74,7 +72,7 @@ object PodcastPlayerHelper {
         speeds.edit().putFloat(speedKey(message), speed).apply()
     }
 
-    fun skip(deltaMs: Long) {
+    private fun skip(deltaMs: Long) {
         val controller = MediaController.getInstance()
         val message = controller.playingMessageObject ?: return
         val duration = controller.duration
@@ -100,14 +98,14 @@ object PodcastPlayerHelper {
         AndroidUtilities.runOnUIThread(sleepRunnable, minutes * 60_000L)
     }
 
-    fun sleepLabel(): String {
+    private fun sleepLabel(): String {
         val left = sleepAt - SystemClock.elapsedRealtime()
         if (sleepAt == 0L || left <= 0) return LocaleController.getString(R.string.InuSleepTimer)
         val seconds = (left / 1000).toInt()
         return "${LocaleController.getString(R.string.InuSleepTimer)} ${AndroidUtilities.formatShortDuration(seconds)}"
     }
 
-    fun showSleepDialog(context: Context, resourcesProvider: Theme.ResourcesProvider?, onChange: () -> Unit) {
+    private fun showSleepDialog(context: Context, resourcesProvider: Theme.ResourcesProvider?, onChange: () -> Unit) {
         val items = SLEEP_MINUTES.map { LocaleController.formatString(R.string.InuSleepTimerMinutes, it) as CharSequence } +
             LocaleController.getString(R.string.InuSleepTimerOff)
         AlertDialog.Builder(context, resourcesProvider)
@@ -118,15 +116,6 @@ object PodcastPlayerHelper {
             }
             .show()
     }
-
-    /** the full-screen player for podcasts, the stock one for everything else */
-    @JvmStatic
-    fun createPlayer(context: Context, resourcesProvider: Theme.ResourcesProvider?): Dialog =
-        if (isActive(MediaController.getInstance().playingMessageObject)) {
-            PodcastPlayerDialog(context, resourcesProvider)
-        } else {
-            AudioPlayerAlert(context, resourcesProvider)
-        }
 
     @JvmStatic
     fun createControls(context: Context, resourcesProvider: Theme.ResourcesProvider?): View {
