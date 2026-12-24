@@ -17,15 +17,26 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.ActionBar.BottomSheet
+import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.LayoutHelper
+import org.telegram.ui.Components.SeekBarView
+import kotlin.math.roundToInt
 
 /** Extra controls of the stock music player for long tracks: skip, sleep timer, per-podcast speed. */
 object PodcastPlayerHelper {
-    const val CONTROLS_HEIGHT = 40
+    const val CONTROLS_HEIGHT = 56
+
+    // height of the whole panel, the stock one is 179 plus 52 for the profile button
+    private const val PANEL_HEIGHT = 260
+    private const val STOCK_HEIGHT = 179
 
     // stock keeps the playback position and the speed button from this length on
     private const val MIN_DURATION_SEC = 10 * 60
     private const val SKIP_MS = 15_000L
+    private const val MIN_SPEED = 0.5f
+    private const val MAX_SPEED = 3f
+    private val SPEEDS = floatArrayOf(0.8f, 1f, 1.2f, 1.5f, 1.8f, 2f)
     private val SLEEP_MINUTES = intArrayOf(5, 15, 30, 45, 60)
 
     private var sleepAt = 0L
@@ -117,46 +128,163 @@ object PodcastPlayerHelper {
             .show()
     }
 
+    /** how much taller than stock the player is, [profileRow] being the height of the profile button */
+    @JvmStatic
+    fun extraHeight(profileRow: Int): Int = PANEL_HEIGHT - STOCK_HEIGHT - profileRow
+
+    /** -15, playback speed, +15 */
     @JvmStatic
     fun createControls(context: Context, resourcesProvider: Theme.ResourcesProvider?): View {
+        val accent = Theme.getColor(Theme.key_player_button, resourcesProvider)
         fun button(text: CharSequence, description: CharSequence, onClick: () -> Unit) = TextView(context).apply {
             this.text = text
             contentDescription = description
             gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
             typeface = AndroidUtilities.bold()
-            setTextColor(Theme.getColor(Theme.key_player_button, resourcesProvider))
+            setTextColor(accent)
             background = Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), 2)
             setOnClickListener { onClick() }
-        }
-
-        lateinit var sleep: TextView
-        val update = { sleep.text = sleepLabel() }
-        sleep = button(sleepLabel(), LocaleController.getString(R.string.InuSleepTimer)) {
-            showSleepDialog(context, resourcesProvider, update)
-        }
-        val ticker = object : Runnable {
-            override fun run() {
-                update()
-                AndroidUtilities.runOnUIThread(this, 1000)
-            }
         }
 
         val back = button("−15", LocaleController.getString(R.string.InuSkipBack)) { skip(-SKIP_MS) }
         val forward = button("+15", LocaleController.getString(R.string.InuSkipForward)) { skip(SKIP_MS) }
 
+        lateinit var speed: TextView
+        val update = { speed.text = speedLabel(MediaController.getInstance().getPlaybackSpeed(true)) }
+        speed = button("", LocaleController.getString(R.string.AccDescrPlayerSpeed)) {
+            showSpeedSheet(context, resourcesProvider, update)
+        }.apply {
+            // Material 3 tonal button
+            background = Theme.createSimpleSelectorRoundRectDrawable(
+                AndroidUtilities.dp(20f), Theme.multAlpha(accent, 0.18f), Theme.multAlpha(accent, 0.3f),
+            )
+        }
+        update()
+
+        val ticker = object : Runnable {
+            override fun run() {
+                update()
+                AndroidUtilities.runOnUIThread(this, 500)
+            }
+        }
+
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             // keep rewind on the left in right-to-left languages, like the stock player
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             visibility = View.GONE
-            addView(back, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f))
-            addView(sleep, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 2f))
-            addView(forward, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f))
+            addView(back, LayoutHelper.createLinear(0, 48, 1f))
+            addView(speed, LayoutHelper.createLinear(96, 40))
+            addView(forward, LayoutHelper.createLinear(0, 48, 1f))
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) = ticker.run()
                 override fun onViewDetachedFromWindow(v: View) = AndroidUtilities.cancelRunOnUIThread(ticker)
             })
+        }
+    }
+
+    private fun speedLabel(speed: Float): String {
+        val tenths = (speed * 10).roundToInt()
+        return if (tenths % 10 == 0) "${tenths / 10}×" else "${tenths / 10}.${tenths % 10}×"
+    }
+
+    /** Material 3 bottom sheet: current value, right-to-left slider and preset chips */
+    private fun showSpeedSheet(context: Context, resourcesProvider: Theme.ResourcesProvider?, onChange: () -> Unit) {
+        val accent = Theme.getColor(Theme.key_player_button, resourcesProvider)
+        val surface = Theme.getColor(Theme.key_dialogBackground, resourcesProvider)
+        val textColor = Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider)
+        fun text(size: Float, color: Int) = TextView(context).apply {
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
+            typeface = AndroidUtilities.bold()
+            setTextColor(color)
+        }
+
+        val value = text(34f, accent)
+        val slider = SeekBarView(context, resourcesProvider)
+        val chips = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
+        fun current() = MediaController.getInstance().getPlaybackSpeed(true)
+        fun show(speed: Float) {
+            value.text = speedLabel(speed)
+            for (i in 0 until chips.childCount) {
+                val chip = chips.getChildAt(i) as TextView
+                val selected = (SPEEDS[i] * 10).roundToInt() == (speed * 10).roundToInt()
+                chip.setTextColor(if (selected) surface else accent)
+                chip.background = Theme.createSimpleSelectorRoundRectDrawable(
+                    AndroidUtilities.dp(12f),
+                    if (selected) accent else Theme.multAlpha(accent, 0.16f),
+                    Theme.multAlpha(accent, 0.4f),
+                )
+            }
+        }
+        fun apply(speed: Float) {
+            val rounded = (speed.coerceIn(MIN_SPEED, MAX_SPEED) * 10).roundToInt() / 10f
+            if (rounded != current()) {
+                MediaController.getInstance().setPlaybackSpeed(true, rounded)
+            }
+            show(rounded)
+            onChange()
+        }
+
+        slider.setReportChanges(true)
+        // right to left, like the progress bar
+        slider.scaleX = -1f
+        slider.setDelegate { _, progress -> apply(MIN_SPEED + progress * (MAX_SPEED - MIN_SPEED)) }
+        for (speed in SPEEDS) {
+            val chip = text(14f, accent).apply {
+                text = speedLabel(speed)
+                setOnClickListener {
+                    apply(speed)
+                    slider.setProgress((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED), true)
+                }
+            }
+            chips.addView(chip, LayoutHelper.createLinear(0, 40, 1f, 3, 0, 3, 0))
+        }
+        slider.setProgress(((current() - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)).coerceIn(0f, 1f))
+        show(current())
+
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(AndroidUtilities.dp(16f), AndroidUtilities.dp(16f), AndroidUtilities.dp(16f), AndroidUtilities.dp(20f))
+            addView(text(16f, textColor).apply { text = LocaleController.getString(R.string.InuPlaybackSpeed) })
+            addView(value, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0, 8, 0, 4))
+            addView(slider, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44))
+            addView(chips, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0, 12, 0, 0))
+        }
+        BottomSheet(context, false, resourcesProvider).apply {
+            setCustomView(layout)
+            show()
+        }
+    }
+
+    /** sleep timer and profile entries of the three-dot menu */
+    @JvmStatic
+    fun addMenuItems(
+        options: ItemOptions,
+        context: Context,
+        resourcesProvider: Theme.ResourcesProvider?,
+        inProfile: Boolean,
+        addButton: View?,
+        removeButton: View?,
+    ) {
+        options.add(R.drawable.msg_recent, sleepLabel()) {
+            options.dismiss()
+            showSleepDialog(context, resourcesProvider) {}
+        }
+        // the hidden stock buttons still carry the actions
+        val button = if (inProfile) removeButton else addButton
+        if (button != null) {
+            val label = if (inProfile) R.string.AudioRemoveFromProfile else R.string.AudioAddToProfile
+            val icon = if (inProfile) R.drawable.msg_delete else R.drawable.msg_openprofile
+            options.add(icon, LocaleController.getString(label)) {
+                options.dismiss()
+                button.performClick()
+            }
         }
     }
 }

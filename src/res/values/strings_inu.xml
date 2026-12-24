@@ -1141,4 +1141,5 @@
     <string name="InuSleepTimer">Sleep timer</string>
     <string name="InuSleepTimerMinutes">%1$d minutes</string>
     <string name="InuSleepTimerOff">Turn off</string>
+    <string name="InuPlaybackSpeed">Playback speed</string>
 </resources>

@@ -1,12 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 15:15:34 +0330
+Date: Thu, 24 Dec 2026 20:21:49 +0330
 Subject: podcast player: skip buttons, sleep timer and per-podcast speed
 
 ---
- .../telegram/messenger/MediaController.java   |  2 ++
- .../ui/Components/AudioPlayerAlert.java       | 30 ++++++++++++-------
- 2 files changed, 21 insertions(+), 11 deletions(-)
+ .../telegram/messenger/MediaController.java   |  2 +
+ .../ui/Components/AudioPlayerAlert.java       | 50 +++++++++++++------
+ 2 files changed, 37 insertions(+), 15 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 index 0000000..0000000 100644
@@ -32,16 +32,17 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerA
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -149,6 +149,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -149,6 +149,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
      private TextView emptySubtitleTextView;
  
      private FrameLayout playerLayout;
 +    private View inu_podcastControls;
 +    private int inu_extra;
++    private boolean inu_podcast;
      private ButtonWithCounterView saveToProfileButton;
      private ButtonWithCounterView unsaveFromProfileButton;
      private ItemTouchHelper itemTouchHelper;
-@@ -412,7 +414,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -412,7 +415,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  layoutParams = (LayoutParams) blurredView.getLayoutParams();
                  layoutParams.topMargin = -getPaddingTop();
  
@@ -50,7 +51,7 @@ index 0000000..0000000 100644
                  if (playlist.size() > 1) {
                      contentSize += backgroundPaddingTop + playlist.size() * dp(56);
                      if (isProfilePlaylist) {
-@@ -424,8 +426,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -424,8 +427,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      padding = dp(8);
                  } else {
                      padding = (contentSize < availableHeight ? availableHeight - contentSize : availableHeight - (int) (availableHeight / 5 * 3.5f)) + dp(8);
@@ -61,7 +62,7 @@ index 0000000..0000000 100644
                      }
                      if (padding < 0) {
                          padding = 0;
-@@ -498,7 +500,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -498,7 +501,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      if (listAdapter.getItemCount() > 0) {
                          dismiss = ev.getY() < scrollOffsetY + dp(12);
                      } else {
@@ -70,17 +71,26 @@ index 0000000..0000000 100644
                      }
                      if (dismiss) {
                          dismiss();
-@@ -938,6 +940,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -690,7 +693,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             @Override
+             protected void onImageUpdated(ImageReceiver imageReceiver) {
+                 final Bitmap b = imageReceiver.getBitmap();
+-                final int padding = (b != null && imageReceiver.hasImageLoaded() || imageReceiver.hasBitmapImage()) ? AndroidUtilities.dp(64) : 0;
++                final int padding = !inu_podcast && (b != null && imageReceiver.hasImageLoaded() || imageReceiver.hasBitmapImage()) ? AndroidUtilities.dp(64) : 0;
+                 setCustomPaddingRight(padding, true);
+                 if (blurredView.getTag() != null) {
+                     bigAlbumConver.setImageBitmap(b);
+@@ -938,6 +941,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              updateRepeatButton();
          });
  
 +        inu_podcastControls = desu.inugram.helpers.media.PodcastPlayerHelper.createControls(context, resourcesProvider);
-+        playerLayout.addView(inu_podcastControls, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, desu.inugram.helpers.media.PodcastPlayerHelper.CONTROLS_HEIGHT, Gravity.TOP | Gravity.LEFT, 20, 171, 20, 0));
++        playerLayout.addView(inu_podcastControls, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, desu.inugram.helpers.media.PodcastPlayerHelper.CONTROLS_HEIGHT, Gravity.TOP | Gravity.LEFT, 20, 200, 20, 0));
 +
          final int iconColor = getThemedColor(Theme.key_player_button);
          float touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
  
-@@ -1587,12 +1592,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1587,12 +1593,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  
          containerView.addView(actionBarShadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 3));
          containerView.addView(actionBar);
@@ -96,13 +106,23 @@ index 0000000..0000000 100644
  
          blurredView = new FrameLayout(context) {
              @Override
-@@ -2422,15 +2427,18 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2367,7 +2373,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                 lastTime = newTime;
+                 timeTextView.setText(AndroidUtilities.formatShortDuration(newTime));
+             }
+-            seekBarView.updateTimestamps(messageObject, null);
++            seekBarView.updateTimestamps(inu_podcast ? null : messageObject, null);
+         }
+     }
+ 
+@@ -2422,15 +2428,19 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) ||
                  messageObject.messageOwner.noforwards
              );
 -            if (noforwards != this.noforwards) {
-+            final int extra = inu_detachedMessage == null && desu.inugram.helpers.media.PodcastPlayerHelper.isActive(messageObject) ? desu.inugram.helpers.media.PodcastPlayerHelper.CONTROLS_HEIGHT : 0;
-+            inu_podcastControls.setVisibility(extra != 0 ? View.VISIBLE : View.GONE);
++            inu_podcast = inu_detachedMessage == null && desu.inugram.helpers.media.PodcastPlayerHelper.isActive(messageObject);
++            final int extra = inu_podcast ? desu.inugram.helpers.media.PodcastPlayerHelper.extraHeight(!isMyList() && !noforwards ? 52 : 0) : 0;
++            inu_podcastControls.setVisibility(inu_podcast ? View.VISIBLE : View.GONE);
 +            if (noforwards != this.noforwards || extra != inu_extra) {
                  this.noforwards = noforwards;
 +                inu_extra = extra;
@@ -118,7 +138,21 @@ index 0000000..0000000 100644
                  playerShadow.setLayoutParams(layoutParams);
              }
              if (noforwards) {
-@@ -2621,7 +2629,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2473,7 +2483,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                 durationTextView.setText(duration != 0 ? AndroidUtilities.formatShortDuration(duration) : "-:--");
+             }
+ 
+-            if (duration > 60 * 10) {
++            desu.inugram.helpers.media.PodcastPlayerLayout.apply(inu_podcast, resourcesProvider, coverContainer, titleTextView, authorTextView, seekBarView, progressView, timeTextView, durationTextView, (View) repeatButton.getParent(), playButton);
++            if (inu_podcast) {
++                setCustomPaddingRight(0, false);
++            }
++
++            if (duration > 60 * 10 && !inu_podcast) {
+                 playbackSpeedButton.setVisibility(View.VISIBLE);
+             } else {
+                 playbackSpeedButton.setVisibility(View.GONE);
+@@ -2621,7 +2636,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              if (playlist.size() > 1) {
                  ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
                  playerShadow.setVisibility(View.VISIBLE);
@@ -127,3 +161,24 @@ index 0000000..0000000 100644
              } else {
                  ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
                  playerShadow.setVisibility(View.VISIBLE);
+@@ -3036,6 +3051,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             o.dismiss();
+             onSubItemClick(7);
+         });
++        if (inu_podcast) {
++            final boolean canSave = !isMyList() && !noforwards && messageObject.getDocument() != null;
++            final boolean inProfile = canSave && MessagesController.getInstance(currentAccount).getSavedMusicIds().ids.contains(messageObject.getDocument().id);
++            desu.inugram.helpers.media.PodcastPlayerHelper.addMenuItems(o, getContext(), resourcesProvider, inProfile, canSave ? saveToProfileButton : null, canSave ? unsaveFromProfileButton : null);
++        }
+         o.setTranslationY(dp(64));
+         o.show();
+     }
+@@ -3149,7 +3169,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+     }
+ 
+     private void setVisibleInProfile(boolean visible) {
+-        if (isMyList() || noforwards) {
++        if (isMyList() || noforwards || inu_podcast) {
+             saveToProfileButton.setVisibility(View.GONE);
+             unsaveFromProfileButton.setVisibility(View.GONE);
+             return;

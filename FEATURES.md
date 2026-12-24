@@ -156,7 +156,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - long-tap the join requests top bar to open the full requests page
 - "Stop" button in a bot profile stops (blocks) the bot instead of offering to delete the chat
 - 🐶 drag the pinned-music sheet by its header to scroll/expand the playlist
-- podcast player for tracks of 10 minutes or longer (off by default): 15-second skip buttons, sleep timer, separate playback speed per performer
+- podcast player for tracks of 10 minutes or longer (off by default): large cover, right-to-left progress bar, 15-second skip buttons, Material 3 speed sheet, separate speed per performer; sleep timer and profile actions in the three-dot menu
 - long-tap inline callback button to copy text or callback data
 - "select between messages" (🐶 done right)
 - 🐶 lift 100-message selection cap (forwards/saves/deletes are auto-chunked)
