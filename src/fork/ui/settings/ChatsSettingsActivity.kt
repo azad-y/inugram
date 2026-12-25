@@ -81,6 +81,14 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.InuDisableBotDraftTop),
             ).setChecked(InuConfig.DISABLE_BOT_DRAFT_TOP.value)
         )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_PODCAST_PLAYER,
+                R.string.InuPodcastPlayer,
+                R.string.InuPodcastPlayerInfo,
+                InuConfig.PODCAST_PLAYER.value,
+            )
+        )
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuAttachmentSheet)))
@@ -282,6 +290,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
         when (item.id) {
             TOGGLE_HIDE_KEYBOARD_ON_SCROLL -> (view as? TextCheckCell)?.isChecked = InuConfig.HIDE_KEYBOARD_ON_SCROLL.toggle()
             TOGGLE_DISABLE_PULL_TO_NEXT -> (view as? TextCheckCell)?.isChecked = InuConfig.DISABLE_PULL_TO_NEXT.toggle()
+            TOGGLE_PODCAST_PLAYER -> (view as? SettingButtonCell)?.isChecked = InuConfig.PODCAST_PLAYER.toggle()
             TOGGLE_CHAT_ALWAYS_SHOW_DOWN -> (view as? SettingButtonCell)?.isChecked = InuConfig.CHAT_ALWAYS_SHOW_DOWN.toggle()
             TOGGLE_CHAT_TWO_FINGER_SELECT -> (view as? SettingButtonCell)?.isChecked = InuConfig.CHAT_TWO_FINGER_SELECT.toggle()
             TOGGLE_DISABLE_BOT_DRAFT_TOP -> (view as? TextCheckCell)?.isChecked = InuConfig.DISABLE_BOT_DRAFT_TOP.toggle()
@@ -351,6 +360,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
 
     companion object {
         private val TOGGLE_HIDE_KEYBOARD_ON_SCROLL = InuUtils.generateId()
+        private val TOGGLE_PODCAST_PLAYER = InuUtils.generateId()
         private val TOGGLE_DISABLE_PULL_TO_NEXT = InuUtils.generateId()
         private val TOGGLE_CHAT_ALWAYS_SHOW_DOWN = InuUtils.generateId()
         private val TOGGLE_CHAT_TWO_FINGER_SELECT = InuUtils.generateId()
@@ -402,6 +412,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
             entries = listOf(
                 SearchRegistry.Entry("hide-keyboard-on-scroll", R.string.InuHideKeyboardOnScroll, TOGGLE_HIDE_KEYBOARD_ON_SCROLL),
                 SearchRegistry.Entry("disable-pull-to-next", R.string.InuDisablePullToNext, TOGGLE_DISABLE_PULL_TO_NEXT),
+                SearchRegistry.Entry("podcast-player", R.string.InuPodcastPlayer, TOGGLE_PODCAST_PLAYER),
                 SearchRegistry.Entry("chat-always-show-down", R.string.InuChatAlwaysShowDown, TOGGLE_CHAT_ALWAYS_SHOW_DOWN),
                 SearchRegistry.Entry("chat-two-finger-select", R.string.InuChatTwoFingerSelect, TOGGLE_CHAT_TWO_FINGER_SELECT),
                 SearchRegistry.Entry("disable-bot-draft-top", R.string.InuDisableBotDraftTop, TOGGLE_DISABLE_BOT_DRAFT_TOP),

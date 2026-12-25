@@ -1134,4 +1134,12 @@
     <string name="InuHideSponsoredMessages">Hide sponsored messages in channels, bots and videos</string>
     <string name="InuAutoTranslateChannels">Automatically translate channels, groups and post comments</string>
     <string name="InuAutoTranslateChannelsInfo">Turns translation on once for each channel, group or post discussion written in another language than the one you translate to. Their messages, private groups included, are then sent to your selected translation service. Each chat can be switched back from its translation bar.</string>
+    <string name="InuPodcastPlayer">Podcast player</string>
+    <string name="InuPodcastPlayerInfo">For tracks of 10 minutes or longer: 15-second skip, sleep timer and a separate speed for each podcast</string>
+    <string name="InuSkipBack">Back 15 seconds</string>
+    <string name="InuSkipForward">Forward 15 seconds</string>
+    <string name="InuSleepTimer">Sleep timer</string>
+    <string name="InuSleepTimerMinutes">%1$d minutes</string>
+    <string name="InuSleepTimerOff">Turn off</string>
+    <string name="InuPlaybackSpeed">Playback speed</string>
 </resources>

@@ -507,6 +507,9 @@ object InuConfig {
     val DISABLE_QUICK_SHARE = BoolItem("disable_quick_share", true)
 
     @JvmField
+    val PODCAST_PLAYER = BoolItem("podcast_player", false)
+
+    @JvmField
     val DISABLE_PROFILE_MUSIC_AUTOPLAY = BoolItem("disable_profile_music_autoplay", true)
 
     @JvmField

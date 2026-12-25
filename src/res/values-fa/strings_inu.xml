@@ -1073,4 +1073,26 @@
     <string name="InuCrossAccountForwardDone">از طریق %1$s فوروارد شد</string>
     <string name="InuCrossAccountForwardFailed">فوروارد از طریق %1$s انجام نشد: %2$s</string>
     <string name="InuCrossAccountForwardNotDelivered">پیام‌ها به حساب دیگر نرسیدند</string>
+    <string name="InuPodcastPlayer">پلیر پادکست</string>
+    <string name="InuPodcastPlayerInfo">برای فایل‌های ۱۰ دقیقه به بالا: ۱۵ ثانیه عقب و جلو، تایمر خواب و سرعت جدا برای هر پادکست</string>
+    <string name="InuSkipBack">۱۵ ثانیه عقب</string>
+    <string name="InuSkipForward">۱۵ ثانیه جلو</string>
+    <string name="InuSleepTimer">تایمر خواب</string>
+    <string name="InuSleepTimerMinutes">%1$d دقیقه</string>
+    <string name="InuSleepTimerOff">خاموش کردن تایمر</string>
+    <string name="InuPlaybackSpeed">سرعت پخش</string>
+    <string name="InuClassicChannelBottomBar">نوار پایین کلاسیک کانال</string>
+    <string name="InuTapToCustomize">برای شخصی‌سازی بزنید</string>
+    <string name="InuHideAiRewriteMenu">بازنویسی با هوش مصنوعی در منوی ارسال</string>
+    <string name="InuHideProfileBalance">پنهان کردن موجودی کیف پول</string>
+    <string name="InuSaveToProfilePlaylist">ذخیره در فهرست پخش پروفایل</string>
+    <string name="InuDisableTelemetry">غیرفعال کردن تله‌متری اخبار</string>
+    <string name="InuDisableTelemetryInfo">توجه: ممکن است کیفیت پیشنهادها کمتر شود</string>
+    <string name="InuTabletMode">حالت تبلت</string>
+    <string name="InuTabletModeAuto">خودکار</string>
+    <string name="InuTabletModeOn">روشن</string>
+    <string name="InuTabletModeOff">خاموش</string>
+    <string name="InuNonIslandPhotoViewer">نمایشگر عکس</string>
+    <string name="InuDrawerFloating">منوی کناری شناور</string>
+    <string name="InuDrawerItemsAtBottom">چیدن در پایین</string>
 </resources>
