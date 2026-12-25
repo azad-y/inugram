@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:50:01 +0330
+Subject: fix right-aligned gradient-ellipsized text being cut at its start
+
+---
+ .../ui/Components/AnimatedTextView.java        | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
+@@ -306,9 +306,14 @@ public class AnimatedTextView extends View {
+ 
+         @Override
+         public void draw(@NonNull Canvas canvas) {
+-            if (ellipsizeByGradient) {
++            // right-aligned text starts at the right edge: fade its end on the left, and only when it overflows
++            final boolean inu_alignedRight = (gravity | ~Gravity.LEFT) != ~0 && ((gravity | ~Gravity.RIGHT) == ~0 || (gravity | ~Gravity.CENTER_HORIZONTAL) != ~0 && isRTL && !ignoreRTL);
++            final boolean inu_fade = ellipsizeByGradient && (!inu_alignedRight || currentWidth > bounds.width());
++            if (inu_fade) {
+                 AndroidUtilities.rectTmp.set(bounds);
+-                AndroidUtilities.rectTmp.right -= rightPadding;
++                if (!inu_alignedRight) {
++                    AndroidUtilities.rectTmp.right -= rightPadding;
++                }
+                 canvas.saveLayerAlpha(AndroidUtilities.rectTmp, 255, Canvas.ALL_SAVE_FLAG);
+             }
+             canvas.save();
+@@ -417,7 +422,14 @@ public class AnimatedTextView extends View {
+                 }
+             }
+             canvas.restore();
+-            if (ellipsizeByGradient) {
++            if (inu_fade && inu_alignedRight) {
++                final float w = AndroidUtilities.dp(16);
++                final Paint paint = new Paint();
++                paint.setShader(new LinearGradient(bounds.left, 0, bounds.left + w, 0, 0xffff0000, 0x00ff0000, Shader.TileMode.CLAMP));
++                paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
++                canvas.drawRect(bounds.left, bounds.top, bounds.left + w, bounds.bottom, paint);
++                canvas.restore();
++            } else if (inu_fade) {
+                 final float w = AndroidUtilities.dp(16);
+                 if (ellipsizeGradient == null) {
+                     ellipsizeGradient = new LinearGradient(0, 0, w, 0, new int[] {0x00ff0000, 0xffff0000}, new float[] {0, 1}, Shader.TileMode.CLAMP);

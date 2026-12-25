@@ -310,6 +310,8 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## 🐶 bugfixes (vs stock)
 
+- right-to-left UI: labels of expandable settings checkboxes were cut off and faded at their start (stock bug: the end-of-text gradient was always drawn on the right)
+
 - no extra bottom padding under stickers
 - 12/24-hour time follows the system locale again when the system clock format is automatic (stock switched to the Telegram language's format after any configuration change)
 - android 16 "expanded" dark theme no longer force-inverts the app
