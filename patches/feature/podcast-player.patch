@@ -5,8 +5,8 @@ Subject: podcast player: skip buttons, sleep timer and per-podcast speed
 
 ---
  .../telegram/messenger/MediaController.java   |  2 +
- .../ui/Components/AudioPlayerAlert.java       | 50 +++++++++++++------
- 2 files changed, 37 insertions(+), 15 deletions(-)
+ .../ui/Components/AudioPlayerAlert.java       | 58 ++++++++++++++-----
+ 2 files changed, 45 insertions(+), 15 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 index 0000000..0000000 100644
@@ -80,7 +80,18 @@ index 0000000..0000000 100644
                  setCustomPaddingRight(padding, true);
                  if (blurredView.getTag() != null) {
                      bigAlbumConver.setImageBitmap(b);
-@@ -938,6 +941,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -879,6 +882,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         FrameLayout bottomView = new FrameLayout(context) {
+             @Override
+             protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
++                if (inu_podcast) {
++                    desu.inugram.helpers.media.PodcastPlayerLayout.layoutButtons(buttons, right - left);
++                    return;
++                }
+                 int dist = ((right - left) - dp(8 + 48 * 5)) / 4;
+                 for (int a = 0; a < 5; a++) {
+                     int l = dp(4 + 48 * a) + dist * a;
+@@ -938,6 +945,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              updateRepeatButton();
          });
  
@@ -90,7 +101,7 @@ index 0000000..0000000 100644
          final int iconColor = getThemedColor(Theme.key_player_button);
          float touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
  
-@@ -1587,12 +1593,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1587,12 +1597,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  
          containerView.addView(actionBarShadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 3));
          containerView.addView(actionBar);
@@ -106,7 +117,7 @@ index 0000000..0000000 100644
  
          blurredView = new FrameLayout(context) {
              @Override
-@@ -2367,7 +2373,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2367,7 +2377,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  lastTime = newTime;
                  timeTextView.setText(AndroidUtilities.formatShortDuration(newTime));
              }
@@ -115,7 +126,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -2422,15 +2428,19 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2422,15 +2432,19 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) ||
                  messageObject.messageOwner.noforwards
              );
@@ -138,12 +149,12 @@ index 0000000..0000000 100644
                  playerShadow.setLayoutParams(layoutParams);
              }
              if (noforwards) {
-@@ -2473,7 +2483,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2473,7 +2487,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  durationTextView.setText(duration != 0 ? AndroidUtilities.formatShortDuration(duration) : "-:--");
              }
  
 -            if (duration > 60 * 10) {
-+            desu.inugram.helpers.media.PodcastPlayerLayout.apply(inu_podcast, resourcesProvider, coverContainer, titleTextView, authorTextView, seekBarView, progressView, timeTextView, durationTextView, (View) repeatButton.getParent(), playButton);
++            desu.inugram.helpers.media.PodcastPlayerLayout.apply(inu_podcast, resourcesProvider, coverContainer, titleTextView, authorTextView, seekBarView, progressView, timeTextView, durationTextView, (View) repeatButton.getParent(), playButton, prevButton, nextButton);
 +            if (inu_podcast) {
 +                setCustomPaddingRight(0, false);
 +            }
@@ -152,7 +163,7 @@ index 0000000..0000000 100644
                  playbackSpeedButton.setVisibility(View.VISIBLE);
              } else {
                  playbackSpeedButton.setVisibility(View.GONE);
-@@ -2621,7 +2636,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2621,7 +2640,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              if (playlist.size() > 1) {
                  ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
                  playerShadow.setVisibility(View.VISIBLE);
@@ -161,7 +172,7 @@ index 0000000..0000000 100644
              } else {
                  ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
                  playerShadow.setVisibility(View.VISIBLE);
-@@ -3036,6 +3051,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -3036,6 +3055,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              o.dismiss();
              onSubItemClick(7);
          });
@@ -173,7 +184,15 @@ index 0000000..0000000 100644
          o.setTranslationY(dp(64));
          o.show();
      }
-@@ -3149,7 +3169,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -3145,11 +3169,15 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         }
+ 
+         o.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
++        if (inu_podcast) {
++            desu.inugram.helpers.media.PodcastPlayerHelper.showMenu(o, resourcesProvider);
++            return;
++        }
+         o.show();
      }
  
      private void setVisibleInProfile(boolean visible) {

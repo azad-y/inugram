@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.R
@@ -22,6 +23,9 @@ import org.telegram.ui.ActionBar.SimpleTextView
 object PodcastPlayerLayout {
     private const val COVER = 112
     private const val BESIDE_COVER = COVER + 20
+    private const val PLAY_WIDTH = 104f
+    private const val PLAY_HEIGHT = 64f
+    private const val SIDE_SIZE = 56f
 
     @JvmStatic
     fun apply(
@@ -35,7 +39,9 @@ object PodcastPlayerLayout {
         time: SimpleTextView,
         duration: View,
         buttons: View,
-        play: View,
+        play: ImageView,
+        previous: ImageView,
+        next: ImageView,
     ) {
         cover.params {
             width = dp(if (active) COVER.toFloat() else 44f)
@@ -75,6 +81,76 @@ object PodcastPlayerLayout {
 
         buttons.params { topMargin = dp(if (active) 134f else 111f) }
         play.scaleX = if (active) -1f else 1f
+        styleButtons(active, resourcesProvider, play, previous, next)
+    }
+
+    /** Material 3: a filled pill for play, tonal circles beside it */
+    private fun styleButtons(
+        active: Boolean,
+        resourcesProvider: Theme.ResourcesProvider?,
+        play: ImageView,
+        previous: ImageView,
+        next: ImageView,
+    ) {
+        val primary = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)
+        val ripple = Theme.getColor(Theme.key_listSelector, resourcesProvider)
+
+        play.params {
+            width = dp(if (active) PLAY_WIDTH else 48f)
+            height = dp(if (active) PLAY_HEIGHT else 48f)
+        }
+        if (active) {
+            play.background = Theme.createSimpleSelectorRoundRectDrawable(
+                dp(PLAY_HEIGHT / 2), primary, Theme.blendOver(primary, ripple),
+            )
+            play.setColorFilter(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN)
+        } else {
+            play.background = Theme.createSelectorDrawable(ripple, 1, dp(24f))
+            play.setColorFilter(Theme.getColor(Theme.key_player_button, resourcesProvider), PorterDuff.Mode.MULTIPLY)
+        }
+
+        val tonal = Theme.multAlpha(primary, 0.18f)
+        for (button in arrayOf(previous, next)) {
+            button.params {
+                width = dp(if (active) SIDE_SIZE else 48f)
+                height = width
+            }
+            if (active) {
+                button.background = Theme.createSimpleSelectorRoundRectDrawable(
+                    dp(SIDE_SIZE / 2), tonal, Theme.blendOver(tonal, ripple),
+                )
+                button.setColorFilter(primary, PorterDuff.Mode.SRC_IN)
+            } else {
+                button.background = Theme.createSelectorDrawable(ripple, 1, dp(22f))
+                button.clearColorFilter()
+            }
+        }
+        // in the right-to-left row "next" sits on the left, so the arrows swap direction
+        previous.rotation = if (active) 180f else 0f
+        next.rotation = if (active) 0f else 180f
+    }
+
+    /** repeat, next, play, previous, options */
+    @JvmStatic
+    fun layoutButtons(buttons: Array<View>, width: Int) {
+        val (repeat, previous, play, next, options) = buttons
+        val used = repeat.measuredWidth + previous.measuredWidth + play.measuredWidth + next.measuredWidth + options.measuredWidth
+        val gap = ((width - used - dp(8f)) / 2).coerceIn(0, dp(14f))
+        fun place(view: View, left: Int) {
+            val top = (dp(66f) - view.measuredHeight) / 2
+            view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
+        }
+
+        val playLeft = (width - play.measuredWidth) / 2
+        val playRight = playLeft + play.measuredWidth
+        val nextLeft = playLeft - gap - next.measuredWidth
+        val previousRight = playRight + gap + previous.measuredWidth
+        place(play, playLeft)
+        place(next, nextLeft)
+        place(previous, playRight + gap)
+        // the outer two are centred in what is left on each side
+        place(repeat, maxOf(0, (nextLeft - repeat.measuredWidth) / 2))
+        place(options, minOf(width - options.measuredWidth, previousRight + (width - previousRight - options.measuredWidth) / 2))
     }
 
     private inline fun View.params(change: FrameLayout.LayoutParams.() -> Unit) {

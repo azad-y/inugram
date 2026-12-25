@@ -1,6 +1,8 @@
 package desu.inugram.helpers.media
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
@@ -15,6 +17,7 @@ import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ActionBar.BottomSheet
@@ -135,7 +138,7 @@ object PodcastPlayerHelper {
     /** +15, playback speed, -15 */
     @JvmStatic
     fun createControls(context: Context, resourcesProvider: Theme.ResourcesProvider?): View {
-        val accent = Theme.getColor(Theme.key_player_button, resourcesProvider)
+        val accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)
         fun button(text: CharSequence, description: CharSequence, onClick: () -> Unit) = TextView(context).apply {
             this.text = text
             contentDescription = description
@@ -182,6 +185,31 @@ object PodcastPlayerHelper {
                 override fun onViewAttachedToWindow(v: View) = ticker.run()
                 override fun onViewDetachedFromWindow(v: View) = AndroidUtilities.cancelRunOnUIThread(ticker)
             })
+        }
+    }
+
+    /** shows the player's three-dot menu as a Material 3 surface: large corners, primary-tinted */
+    @JvmStatic
+    fun showMenu(menu: ItemOptions, resourcesProvider: Theme.ResourcesProvider?) {
+        val radius = AndroidUtilities.dp(24f)
+        menu.setMenuGlassRadius(radius)
+        menu.show()
+        val layout = menu.layout ?: return
+        val surface = Theme.blendOver(
+            Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider),
+            Theme.multAlpha(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), 0.1f),
+        )
+        val popups = if (layout is ActionBarPopupWindow.ActionBarPopupWindowLayout) listOf(layout)
+        else (0 until layout.childCount).map { layout.getChildAt(it) }
+            .filterIsInstance<ActionBarPopupWindow.ActionBarPopupWindowLayout>()
+        for (popup in popups) {
+            val shape = GradientDrawable().apply {
+                cornerRadius = radius.toFloat()
+                setColor(surface)
+            }
+            // the popup keeps an 8dp margin around its background for the shadow
+            popup.background = InsetDrawable(shape, AndroidUtilities.dp(8f))
+            popup.elevation = 0f
         }
     }
 
