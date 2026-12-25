@@ -132,7 +132,7 @@ object PodcastPlayerHelper {
     @JvmStatic
     fun extraHeight(profileRow: Int): Int = PANEL_HEIGHT - STOCK_HEIGHT - profileRow
 
-    /** -15, playback speed, +15 */
+    /** +15, playback speed, -15 */
     @JvmStatic
     fun createControls(context: Context, resourcesProvider: Theme.ResourcesProvider?): View {
         val accent = Theme.getColor(Theme.key_player_button, resourcesProvider)
@@ -172,12 +172,12 @@ object PodcastPlayerHelper {
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            // keep rewind on the left in right-to-left languages, like the stock player
+            // same order in every language: it follows the right-to-left progress bar
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             visibility = View.GONE
-            addView(back, LayoutHelper.createLinear(0, 48, 1f))
-            addView(speed, LayoutHelper.createLinear(96, 40))
             addView(forward, LayoutHelper.createLinear(0, 48, 1f))
+            addView(speed, LayoutHelper.createLinear(96, 40))
+            addView(back, LayoutHelper.createLinear(0, 48, 1f))
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) = ticker.run()
                 override fun onViewDetachedFromWindow(v: View) = AndroidUtilities.cancelRunOnUIThread(ticker)
