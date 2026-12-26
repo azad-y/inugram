@@ -628,7 +628,6 @@
     <string name="InuSwitchDownloadingFull">Tam sürüm indiriliyor</string>
     <string name="InuSwitchDownloadingPluginless">Eklentisiz sürüm indiriliyor</string>
     <string name="InuSwitchDownloadFailed">Seçilen sürüm indirilemedi</string>
-    <string name="InuSwitchUnavailable">Güncelleme kanalında sürüm bulunamadı</string>
     <string name="InuUpdateLastChecked">Son denetleme: %1$s</string>
     <string name="InuUpdateUpToDate">En son sürümü kullanıyorsunuz</string>
     <string name="InuUpdateError">Güncelleme denetimi başarısız: %1$s</string>

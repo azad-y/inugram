@@ -11,7 +11,6 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLoader
-import org.telegram.messenger.ImageLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
@@ -89,10 +88,9 @@ class UpdateRowView(context: Context) : FrameLayout(context) {
 
     private fun handleClick() {
         if (!SharedConfig.isAppUpdateAvailable()) return
-        val account = UserConfig.selectedAccount
         when (iconProgress.icon) {
             MediaActionDrawable.ICON_DOWNLOAD -> {
-                UpdateHelper.startDownload(account)
+                UpdateHelper.startDownload()
                 refresh(true)
             }
             MediaActionDrawable.ICON_CANCEL -> {
@@ -109,19 +107,17 @@ class UpdateRowView(context: Context) : FrameLayout(context) {
 
     fun refresh(animated: Boolean) {
         if (!SharedConfig.isAppUpdateAvailable()) return
-        val account = UpdateHelper.downloadAccount
         val doc = SharedConfig.pendingAppUpdate.document
-        val fileName = FileLoader.getAttachFileName(doc)
-        val path = FileLoader.getInstance(account).getPathToAttach(doc, true)
+        val path = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(doc, true)
         val showSize: Boolean
         if (path != null && path.exists()) {
             iconProgress.setIcon(MediaActionDrawable.ICON_UPDATE, true, animated)
             textView.setText(LocaleController.getString(R.string.AppUpdateNow), animated)
             showSize = false
-        } else if (UpdateHelper.isPendingStart || FileLoader.getInstance(account).isLoadingFile(fileName)) {
+        } else if (UpdateHelper.isDownloading(doc)) {
             iconProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated)
-            iconProgress.setProgress(0f, false)
-            val p = ImageLoader.getInstance().getFileProgress(fileName) ?: 0f
+            val p = UpdateHelper.downloadProgress(doc)
+            iconProgress.setProgress(p, false)
             textView.setText(
                 LocaleController.formatString(R.string.AppUpdateDownloading, (p * 100).toInt()),
                 animated,

@@ -516,7 +516,6 @@
     <string name="InuSwitchDownloadingFull">正在下载完整版本</string>
     <string name="InuSwitchDownloadingPluginless">正在下载无插件版本</string>
     <string name="InuSwitchDownloadFailed">无法下载所选版本</string>
-    <string name="InuSwitchUnavailable">更新频道中未找到可用版本</string>
     <string name="InuUpdateLastChecked">上次检查: %1$s</string>
     <string name="InuUpdateUpToDate">已是最新版本</string>
     <string name="InuUpdateError">检查更新失败: %1$s</string>

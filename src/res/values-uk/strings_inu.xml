@@ -604,7 +604,6 @@
     <string name="InuSwitchDownloadingFull">Завантаження повної збірки</string>
     <string name="InuSwitchDownloadingPluginless">Завантаження збірки без плагінів</string>
     <string name="InuSwitchDownloadFailed">Не вдалося завантажити вибрану збірку</string>
-    <string name="InuSwitchUnavailable">У каналі оновлень не знайдено збірки</string>
     <string name="InuUpdateLastChecked">Остання перевірка: %1$s</string>
     <string name="InuUpdateUpToDate">У вас встановлено найновішу версію</string>
     <string name="InuUpdateError">Не вдалося перевірити оновлення: %1$s</string>

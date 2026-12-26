@@ -21,6 +21,7 @@ import desu.inugram.helpers.CrashReporter
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.LogsHelper
 import desu.inugram.helpers.SystemInfo
+import desu.inugram.helpers.update.GithubReleases
 import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
@@ -82,6 +83,13 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
             UItem.asButton(
                 BUTTON_CHECK_NOW,
                 LocaleController.getString(R.string.InuUpdateCheckNow),
+            )
+        )
+        items.add(
+            UItem.asButton(
+                BUTTON_RELEASES,
+                LocaleController.getString(R.string.InuUpdateSource),
+                GithubReleases.REPO,
             )
         )
         items.add(UItem.asShadow(updateInfoLabel()))
@@ -158,6 +166,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
             }
 
             BUTTON_CHECK_NOW -> runManualCheck()
+            BUTTON_RELEASES -> Browser.openUrl(ctx, GithubReleases.PAGE_URL)
             TOGGLE_LOGS_ENABLED -> {
                 val new = !LogsHelper.isEnabled()
                 LogsHelper.setEnabled(new)
@@ -253,7 +262,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
             setOnCancelListener {
                 isPreparingVariantSwitch = false
                 variantSwitch?.let {
-                    UpdateHelper.cancelVariantSwitchDownload(UserConfig.selectedAccount, it)
+                    UpdateHelper.cancelVariantSwitchDownload(it)
                 }
                 variantSwitch = null
                 variantSwitchDownloadDialog = null
@@ -298,7 +307,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
                 else R.string.InuSwitchDownloadingPluginless
             )
         )
-        UpdateHelper.startVariantSwitchDownload(account, value)
+        UpdateHelper.startVariantSwitchDownload(value)
     }
 
     private fun finishVariantSwitchPreparation(message: CharSequence) {
@@ -343,7 +352,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
             nc.removeObserver(this, NotificationCenter.fileLoaded)
             nc.removeObserver(this, NotificationCenter.fileLoadFailed)
         }
-        variantSwitch?.let { UpdateHelper.cancelVariantSwitchDownload(UserConfig.selectedAccount, it) }
+        variantSwitch?.let { UpdateHelper.cancelVariantSwitchDownload(it) }
         variantSwitch = null
         isPreparingVariantSwitch = false
         variantSwitchDownloadDialog?.dismiss()
@@ -675,6 +684,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
         private val BUTTON_CHANNEL_LINK = InuUtils.generateId()
         private val TOGGLE_UPDATES_ENABLED = InuUtils.generateId()
         private val BUTTON_CHECK_NOW = InuUtils.generateId()
+        private val BUTTON_RELEASES = InuUtils.generateId()
         private val TOGGLE_LOGS_ENABLED = InuUtils.generateId()
         private val TOGGLE_EXTRA_DEBUG_LOGS = InuUtils.generateId()
         private val BUTTON_COPY_SYSINFO = InuUtils.generateId()

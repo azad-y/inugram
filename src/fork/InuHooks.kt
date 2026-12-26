@@ -29,9 +29,7 @@ import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.LocaleController.getString
-import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
-import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
@@ -95,21 +93,6 @@ object InuHooks {
     @JvmStatic
     fun onMessagesControllerCreated(messagesController: MessagesController, account: Int) {
         MapsHelper.syncMapProvider(messagesController)
-        AndroidUtilities.runOnUIThread {
-            NotificationCenter.getInstance(account).addObserver(
-                NotificationCenter.NotificationCenterDelegate { id, acc, args ->
-                    if (id != NotificationCenter.didReceiveNewMessages) return@NotificationCenterDelegate
-                    @Suppress("UNCHECKED_CAST")
-                    val messages = args[1] as? ArrayList<MessageObject> ?: return@NotificationCenterDelegate
-                    for (msg in messages) onNewMessage(msg, acc)
-                },
-                NotificationCenter.didReceiveNewMessages,
-            )
-        }
-    }
-
-    fun onNewMessage(message: MessageObject, account: Int) {
-        if (message.messageOwner != null) UpdateHelper.onNewMessage(message.messageOwner, account)
     }
 
     @JvmStatic

@@ -14,16 +14,12 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BetaUpdate
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.BuildVars
-import org.telegram.messenger.FileLoader
 import org.telegram.messenger.LocaleController
-import org.telegram.messenger.MessageObject
-import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.RichMessageLayout
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
@@ -33,9 +29,8 @@ import java.lang.ref.WeakReference
 
 object UpdateHelper {
     const val USERNAME = "InugramCI"
-    private const val CHANNEL_ID = 3968318575L
     private const val CHECK_INTERVAL_MS = 4L * 60 * 60 * 1000
-    private const val INFLIGHT_TIMEOUT_MS = 60L * 1000
+    private const val CHECK_LIMIT = 10
 
     val packageInfo by lazy {
         ApplicationLoader.applicationContext.packageManager.getPackageInfo(
@@ -69,33 +64,11 @@ object UpdateHelper {
         return "${getVersionInfoString()}\nBuilt on: ${BuildVars.BUILD_DATE}"
     }
 
-    private val APK_RE = Regex("^inugram-(.+)-(\\d+)-(full|pluginless)\\.apk$")
-    private val SHORT_SHA_RE = Regex("-([0-9a-f]{7,40})$")
-
     @Volatile
     private var inflight = false
 
     @Volatile
-    private var inflightSince = 0L
-
-    @Volatile
     var pendingBetaUpdate: BetaUpdate? = null
-        private set
-
-    // cached source message of the current pending update, set by applyUpdate. lets
-    // startDownload skip the resolver+RPC dance when the update was detected this session.
-    @Volatile
-    private var pendingSourceMessage: TLRPC.Message? = null
-
-    // true between the click on Update and FileLoader.loadFile actually firing. lets the row
-    // show the Downloading state immediately even while the async file-ref refresh dance is
-    // still running.
-    @Volatile
-    var isPendingStart: Boolean = false
-        private set
-
-    @Volatile
-    var downloadAccount: Int = UserConfig.selectedAccount
         private set
 
     // applyUpdate doesn't post appUpdateAvailable itself — the caller does it, via
@@ -129,8 +102,6 @@ object UpdateHelper {
 
     fun clearPending() {
         pendingBetaUpdate = null
-        pendingSourceMessage = null
-        isPendingStart = false
         SharedConfig.pendingAppUpdate = null
         SharedConfig.saveConfig()
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable, false)
@@ -139,97 +110,60 @@ object UpdateHelper {
     @JvmStatic
     fun clearPendingIfInstalled() {
         val pending = SharedConfig.pendingAppUpdate ?: return
-        val current = currentBuild()
-        if (pending.version == current.versionCode.toString()) {
+        // updates found by older builds point at a telegram file instead of a download url
+        if (pending.url.isNullOrEmpty() || pending.version == currentBuild().versionCode.toString()) {
             clearPending()
         }
     }
 
-    fun startDownload(account: Int) {
+    fun startDownload() {
         val update = SharedConfig.pendingAppUpdate ?: return
-        val doc = update.document ?: return
-
-        downloadAccount = account
-        isPendingStart = true
+        val document = update.document ?: return
+        val url = update.url ?: return
+        UpdateDownloader.start(document, url)
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading)
-
-        val cached = pendingSourceMessage
-        if (cached != null) {
-            beginLoad(account, doc, MessageObject(account, cached, false, false))
-            return
-        }
-
-        val messageId = update.id
-        if (messageId <= 0) {
-            refreshPendingAndStart(account)
-            return
-        }
-        val mc = MessagesController.getInstance(account)
-        // resolve first so the channel (with access_hash) is cached for getInputChannel
-        mc.userNameResolver.resolve(USERNAME) { peerId ->
-            AndroidUtilities.runOnUIThread {
-                if (!isPendingStart) return@runOnUIThread
-                if (peerId == null || peerId == 0L || peerId == Long.MAX_VALUE) {
-                    stopPendingStart()
-                    return@runOnUIThread
-                }
-                loadRichMessage(account, messageId) { msg ->
-                    if (!isPendingStart) return@loadRichMessage
-                    val freshDoc = msg?.let { extractApkInfo(it, currentVariant())?.document }
-                    if (msg == null || freshDoc == null) {
-                        beginLoad(account, doc, sourceMessageParent(messageId))
-                    } else {
-                        pendingSourceMessage = msg
-                        beginLoad(account, freshDoc, MessageObject(account, msg, false, false))
-                    }
-                }
-            }
-        }
     }
 
     fun cancelDownload() {
-        if (isPendingStart) {
-            isPendingStart = false
-        } else {
-            SharedConfig.pendingAppUpdate?.document?.let {
-                FileLoader.getInstance(downloadAccount).cancelLoadFile(it)
-            }
-        }
+        SharedConfig.pendingAppUpdate?.document?.let(UpdateDownloader::cancel)
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading)
     }
 
-    private fun refreshPendingAndStart(account: Int) {
-        check {
-            AndroidUtilities.runOnUIThread {
-                if (!isPendingStart) return@runOnUIThread
-                if ((SharedConfig.pendingAppUpdate?.id ?: 0) > 0) {
-                    startDownload(account)
-                } else {
-                    stopPendingStart()
-                }
-            }
-        }
-    }
+    fun isDownloading(document: TLRPC.Document): Boolean = UpdateDownloader.isDownloading(document)
 
-    private fun sourceMessageParent(messageId: Int) = "sent_${CHANNEL_ID}_${messageId}"
-
-    private fun stopPendingStart() {
-        isPendingStart = false
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading)
-    }
-
-    private fun beginLoad(account: Int, document: TLRPC.Document, parent: Any) {
-        isPendingStart = false
-        FileLoader.getInstance(account).loadFile(document, parent, FileLoader.PRIORITY_NORMAL, 1)
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading)
-    }
+    fun downloadProgress(document: TLRPC.Document): Float = UpdateDownloader.progress(document)
 
     fun check(callback: ((CheckResult) -> Unit)?) {
         if (BuildConfig.INU_BUILD_TYPE == "debug") {
             callback?.invoke(CheckResult.UpToDate)
             return
         }
-        check(currentVariant(), callback)
+        if (inflight) {
+            callback?.invoke(CheckResult.InFlight)
+            return
+        }
+        inflight = true
+        val variant = currentVariant()
+        fetchReleases(CHECK_LIMIT) { entries, error ->
+            inflight = false
+            InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
+            if (entries == null) {
+                callback?.invoke(CheckResult.Error(error.orEmpty()))
+                return@fetchReleases
+            }
+            val current = currentBuild()
+            val newer = entries
+                .filter { (it.apk(variant)?.verCode ?: 0) > current.versionCode }
+                .sortedByDescending { it.apk(variant)!!.verCode }
+            val latest = newer.firstOrNull()?.apk(variant)
+            if (latest == null) {
+                clearPending()
+                callback?.invoke(CheckResult.UpToDate)
+                return@fetchReleases
+            }
+            writeStashedReleases(newer.mapNotNull { createRelease(it, variant) })
+            callback?.invoke(CheckResult.Updated(applyUpdate(newer.first(), latest, current)))
+        }
     }
 
     fun prepareVariantSwitch(callback: (VariantSwitchResult) -> Unit) {
@@ -237,114 +171,41 @@ object UpdateHelper {
             callback(VariantSwitchResult.Unavailable)
             return
         }
-        val account = UserConfig.selectedAccount
-        if (!UserConfig.getInstance(account).isClientActivated) {
-            callback(VariantSwitchResult.Error("Not logged in"))
-            return
-        }
-        val now = System.currentTimeMillis()
-        if (inflight && now - inflightSince < INFLIGHT_TIMEOUT_MS) {
+        if (inflight) {
             callback(VariantSwitchResult.InFlight)
             return
         }
         inflight = true
-        inflightSince = now
-        searchReleases(account, 10) { messages, error ->
-            if (messages == null) {
-                finishVariantSwitch(callback, VariantSwitchResult.Error(error.orEmpty()))
-                return@searchReleases
+        val other = if (BuildConfig.INU_PLUGINLESS) "full" else "pluginless"
+        fetchReleases(CHECK_LIMIT) { entries, error ->
+            inflight = false
+            if (entries == null) {
+                callback(VariantSwitchResult.Error(error.orEmpty()))
+                return@fetchReleases
             }
-            val latest = messages.firstOrNull()
-            fun onLoaded(msg: TLRPC.Message?) {
-                val info = msg?.let {
-                    extractApkInfo(it, if (BuildConfig.INU_PLUGINLESS) "full" else "pluginless")
-                }
-                finishVariantSwitch(
-                    callback,
-                    if (msg == null || info == null || info.verCode < currentBuild().versionCode) VariantSwitchResult.Unavailable
-                    else VariantSwitchResult.Ready(VariantSwitch(info.document, msg)),
-                )
-            }
-            if (latest?.rich_message?.part == true) loadRichMessage(account, latest.id, ::onLoaded)
-            else onLoaded(latest)
+            val apk = entries.mapNotNull { it.apk(other) }.maxByOrNull { it.verCode }
+            callback(
+                if (apk == null || apk.verCode < currentBuild().versionCode) VariantSwitchResult.Unavailable
+                else VariantSwitchResult.Ready(VariantSwitch(apk.toDocument(), apk.url))
+            )
         }
     }
 
-    fun startVariantSwitchDownload(account: Int, variantSwitch: VariantSwitch) {
-        FileLoader.getInstance(account).loadFile(
-            variantSwitch.document,
-            MessageObject(account, variantSwitch.sourceMessage, false, false),
-            FileLoader.PRIORITY_NORMAL,
-            1,
-        )
+    fun startVariantSwitchDownload(variantSwitch: VariantSwitch) {
+        UpdateDownloader.start(variantSwitch.document, variantSwitch.url)
     }
 
-    fun cancelVariantSwitchDownload(account: Int, variantSwitch: VariantSwitch) {
-        FileLoader.getInstance(account).cancelLoadFile(variantSwitch.document)
+    fun cancelVariantSwitchDownload(variantSwitch: VariantSwitch) {
+        UpdateDownloader.cancel(variantSwitch.document)
     }
 
-    private fun check(variant: String, callback: ((CheckResult) -> Unit)?) {
-        val account = UserConfig.selectedAccount
-        if (!UserConfig.getInstance(account).isClientActivated) {
-            callback?.invoke(CheckResult.Error("Not logged in"))
-            return
-        }
-        val now = System.currentTimeMillis()
-        if (inflight && now - inflightSince < INFLIGHT_TIMEOUT_MS) {
-            callback?.invoke(CheckResult.InFlight)
-            return
-        }
-        inflight = true
-        inflightSince = now
-        searchReleases(account, 10) { messages, error ->
-            if (messages == null) {
-                finish(callback, CheckResult.Error(error.orEmpty()))
-                return@searchReleases
+    private fun fetchReleases(limit: Int, callback: (entries: List<GithubReleases.Entry>?, error: String?) -> Unit) {
+        Thread {
+            val result = runCatching { GithubReleases.fetch(limit) }
+            AndroidUtilities.runOnUIThread {
+                callback(result.getOrNull(), result.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName })
             }
-            val latest = messages.firstOrNull()
-            fun onLoaded(msg: TLRPC.Message?) {
-                val info = msg?.let { extractApkInfo(it, variant) }
-                val current = currentBuild()
-                if (info == null || !isNewer(info, current)) {
-                    clearPending()
-                    finish(callback, CheckResult.UpToDate)
-                    return
-                }
-                stashChangelogs(msg, info, current, variant)
-                finish(callback, CheckResult.Updated(applyUpdate(msg, info, current, variant)))
-            }
-            if (latest?.rich_message?.part == true) loadRichMessage(account, latest.id, ::onLoaded)
-            else onLoaded(latest)
-        }
-    }
-
-    private fun searchReleases(
-        account: Int,
-        limit: Int,
-        callback: (messages: List<TLRPC.Message>?, error: String?) -> Unit,
-    ) {
-        val mc = MessagesController.getInstance(account)
-        mc.userNameResolver.resolve(USERNAME) { id ->
-            if (id == null || id == 0L || id == Long.MAX_VALUE) {
-                AndroidUtilities.runOnUIThread { callback(null, "resolve failed") }
-                return@resolve
-            }
-            val req = TLRPC.TL_messages_search().apply {
-                peer = mc.getInputPeer(id)
-                q = "#release"
-                filter = TLRPC.TL_inputMessagesFilterEmpty()
-                this.limit = limit
-            }
-            ConnectionsManager.getInstance(account).sendRequest(req) { resp, err ->
-                AndroidUtilities.runOnUIThread {
-                    if (err != null || resp !is TLRPC.messages_Messages) {
-                        callback(null, err?.text ?: "no response")
-                    } else {
-                        callback(resp.messages.filter { it.rich_message != null }.sortedByDescending { it.id }, null)
-                    }
-                }
-            }
-        }
+        }.start()
     }
 
     // ponytail: no pagination, the newest `limit` releases are all anyone gets to see
@@ -353,39 +214,19 @@ object UpdateHelper {
         versions: IntRange = 1..currentBuild().versionCode,
         callback: (List<Release>?) -> Unit,
     ) {
-        val account = UserConfig.selectedAccount
-        if (!UserConfig.getInstance(account).isClientActivated) {
-            callback(null)
-            return
-        }
-        searchReleases(account, limit) { messages, _ ->
-            if (messages == null) {
-                callback(null)
-                return@searchReleases
-            }
-            val variant = currentVariant()
-            val loaded = arrayOfNulls<TLRPC.Message>(messages.size)
-            var pending = messages.size
-            if (pending == 0) callback(emptyList())
-            fun onLoaded(index: Int, msg: TLRPC.Message?) {
-                loaded[index] = msg
-                if (--pending > 0) return
-                callback(loaded.mapNotNull { full -> full?.let { createRelease(it, variant) }?.takeIf { it.verCode in versions } })
-            }
-            messages.forEachIndexed { index, msg ->
-                if (msg.rich_message.part) loadRichMessage(account, msg.id) { onLoaded(index, it) }
-                else onLoaded(index, msg)
-            }
+        val variant = currentVariant()
+        fetchReleases(limit) { entries, _ ->
+            callback(entries?.mapNotNull { createRelease(it, variant) }?.filter { it.verCode in versions })
         }
     }
 
-    private fun createRelease(msg: TLRPC.Message, variant: String): Release? {
-        val info = extractApkInfo(msg, variant) ?: return null
-        val changelog = extractChangelog(msg, variant)
+    private fun createRelease(entry: GithubReleases.Entry, variant: String): Release? {
+        val apk = entry.apk(variant) ?: return null
+        val changelog = GithubReleases.changelog(entry.body)
         changelog.blocks.add(0, TL_iv.pageBlockHeading1().apply {
-            text = TL_iv.textPlain().apply { text = "v${info.verCode}" }
+            text = TL_iv.textPlain().apply { text = "v${apk.verCode}" }
         })
-        return Release(info.verCode, changelog)
+        return Release(apk.verCode, changelog)
     }
 
     private fun isUpdatedInstall() = packageInfo.firstInstallTime != packageInfo.lastUpdateTime
@@ -507,124 +348,38 @@ object UpdateHelper {
         }
     }
 
-    private fun stashChangelogs(msg: TLRPC.Message, info: ApkInfo, current: CurrentBuild, variant: String) {
-        writeStashedReleases(listOfNotNull(createRelease(msg, variant)))
-        loadReleases(10, current.versionCode + 1..info.verCode) { releases ->
-            if (!releases.isNullOrEmpty()) writeStashedReleases(releases)
-        }
-    }
-
-    // search results may hold a truncated rich message without all of its documents
-    private fun loadRichMessage(account: Int, messageId: Int, callback: (TLRPC.Message?) -> Unit) {
-        val req = TL_iv.getRichMessage().apply {
-            peer = MessagesController.getInstance(account).getInputPeer(-CHANNEL_ID)
-            id = messageId
-        }
-        ConnectionsManager.getInstance(account).sendRequest(req) { resp, _ ->
-            AndroidUtilities.runOnUIThread {
-                callback((resp as? TLRPC.messages_Messages)?.messages?.firstOrNull { it.id == messageId })
-            }
-        }
-    }
-
-    fun onNewMessage(msg: TLRPC.Message, account: Int) {
-        if (!InuConfig.UPDATES_ENABLED.value) return
-        if (BuildConfig.INU_BUILD_TYPE == "debug") return
-        if (msg.peer_id?.channel_id != CHANNEL_ID) return
-        val rich = msg.rich_message ?: return
-        fun onLoaded(full: TLRPC.Message?) {
-            val variant = currentVariant()
-            val info = full?.let { extractApkInfo(it, variant) } ?: return
-            val current = currentBuild()
-            if (!isNewer(info, current)) return
-            stashChangelogs(full, info, current, variant)
-            applyUpdate(full, info, current, variant)
-            revealPendingUpdate()
-            InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
-        }
-        AndroidUtilities.runOnUIThread {
-            if (rich.part) loadRichMessage(account, msg.id, ::onLoaded)
-            else onLoaded(msg)
-        }
-    }
-
     private fun applyUpdate(
-        msg: TLRPC.Message,
-        info: ApkInfo,
+        entry: GithubReleases.Entry,
+        apk: GithubReleases.Apk,
         current: CurrentBuild,
-        variant: String,
     ): TLRPC.TL_help_appUpdate {
-        val changelog = extractChangelog(msg, variant)
+        val changelog = GithubReleases.changelog(entry.body)
         val data = SerializedData(changelog.objectSize)
         changelog.serializeToStream(data)
 
         val updateObj = TLRPC.TL_help_appUpdate().apply {
-            flags = flags or 2
-            // stash the source channel message id and the serialized changelog in otherwise-unused fields
-            id = msg.id
-            version = info.verCode.toString()
+            // 2: document, 4: url
+            flags = flags or 2 or 4
+            id = apk.verCode
+            version = apk.verCode.toString()
+            // stash the serialized changelog in the otherwise plain text field
             text = Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP)
-            document = info.document
+            document = apk.toDocument()
+            url = apk.url
         }
         data.cleanup()
 
         SharedConfig.pendingAppUpdate = updateObj
         SharedConfig.pendingAppUpdateBuildVersion = current.versionCode
         SharedConfig.saveConfig()
-        pendingBetaUpdate = BetaUpdate(info.appVerName, info.verCode, null)
-        pendingSourceMessage = msg
+        pendingBetaUpdate = BetaUpdate(apk.appVerName, apk.verCode, null)
         return updateObj
-    }
-
-    private fun extractChangelog(msg: TLRPC.Message, variant: String): TL_iv.RichMessage {
-        var skipping = false
-        val blocks = msg.rich_message.blocks.filterIsInstance<TL_iv.pageBlockDetails>().firstOrNull()?.blocks.orEmpty().filterTo(ArrayList()) {
-            if (it is TL_iv.pageBlockHeading2) {
-                skipping = variant == "pluginless" && RichMessageLayout.getString(it.text).trim() == "Plugins"
-            }
-            !skipping
-        }
-        return TL_iv.RichMessage().apply {
-            this.blocks = blocks
-            photos = msg.rich_message.photos
-            documents = msg.rich_message.documents
-        }
-    }
-
-    private fun finish(callback: ((CheckResult) -> Unit)?, result: CheckResult) {
-        inflight = false
-        InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
-        callback?.invoke(result)
-    }
-
-    private fun finishVariantSwitch(
-        callback: (VariantSwitchResult) -> Unit,
-        result: VariantSwitchResult,
-    ) {
-        inflight = false
-        callback(result)
     }
 
     @Suppress("DEPRECATION")
     private fun currentBuild(): CurrentBuild = CurrentBuild(packageInfo.versionCode)
 
-    private fun extractApkInfo(msg: TLRPC.Message, variant: String): ApkInfo? {
-        val (match, doc) = msg.rich_message?.documents.orEmpty().firstNotNullOfOrNull { doc ->
-            APK_RE.matchEntire(FileLoader.getDocumentFileName(doc))
-                ?.takeIf { it.groupValues[3] == variant }
-                ?.let { it to doc }
-        } ?: return null
-        val verName = match.groupValues[1]
-        val verCode = match.groupValues[2].toIntOrNull() ?: return null
-        val appVerName = verName.replace(SHORT_SHA_RE, "")
-        return ApkInfo(verCode, appVerName, doc)
-    }
-
     private fun currentVariant(): String = if (BuildConfig.INU_PLUGINLESS) "pluginless" else "full"
-
-    private fun isNewer(remote: ApkInfo, current: CurrentBuild): Boolean {
-        return remote.verCode > current.versionCode
-    }
 
     sealed class CheckResult {
         object InFlight : CheckResult()
@@ -642,16 +397,10 @@ object UpdateHelper {
 
     class VariantSwitch internal constructor(
         val document: TLRPC.Document,
-        internal val sourceMessage: TLRPC.Message,
+        internal val url: String,
     )
 
     class Release(val verCode: Int, val changelog: TL_iv.RichMessage)
-
-    private data class ApkInfo(
-        val verCode: Int,
-        val appVerName: String,
-        val document: TLRPC.Document,
-    )
 
     private data class CurrentBuild(
         val versionCode: Int,

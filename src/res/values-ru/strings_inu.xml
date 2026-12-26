@@ -519,7 +519,6 @@
     <string name="InuSwitchDownloadingFull">Загрузка полной сборки</string>
     <string name="InuSwitchDownloadingPluginless">Загрузка сборки без плагинов</string>
     <string name="InuSwitchDownloadFailed">Не удалось загрузить выбранную сборку</string>
-    <string name="InuSwitchUnavailable">Сборка не найдена в канале обновлений</string>
     <string name="InuUpdateLastChecked">Последняя проверка: %1$s</string>
     <string name="InuUpdateUpToDate">У вас установлена последняя версия</string>
     <string name="InuUpdateError">Не удалось проверить обновления: %1$s</string>

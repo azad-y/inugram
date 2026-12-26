@@ -517,7 +517,6 @@
     <string name="InuSwitchDownloadingFull">完全版をダウンロード中</string>
     <string name="InuSwitchDownloadingPluginless">プラグインなし版をダウンロード中</string>
     <string name="InuSwitchDownloadFailed">選択したビルドをダウンロードできませんでした</string>
-    <string name="InuSwitchUnavailable">更新チャンネルにビルドが見つかりません</string>
     <string name="InuUpdateLastChecked">最終確認: %1$s</string>
     <string name="InuUpdateUpToDate">最新バージョンです</string>
     <string name="InuUpdateError">アップデート確認に失敗: %1$s</string>

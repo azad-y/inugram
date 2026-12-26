@@ -28,7 +28,7 @@ class UpdateAppAlertDialog(
     LocaleController.getString(R.string.AppUpdateDownloadNow),
     {
         UpdateHelper.markWhatsNewSeen(appUpdate.version.toIntOrNull() ?: 0)
-        UpdateHelper.startDownload(accountNum)
+        UpdateHelper.startDownload()
     },
 ) {
     override fun onOpenAnimationEnd() {
