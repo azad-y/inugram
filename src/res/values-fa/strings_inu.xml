@@ -1095,4 +1095,5 @@
     <string name="InuNonIslandPhotoViewer">نمایشگر عکس</string>
     <string name="InuDrawerFloating">منوی کناری شناور</string>
     <string name="InuDrawerItemsAtBottom">چیدن در پایین</string>
+    <string name="InuVideoSeekStep">پرش ویدیو با دو ضربه</string>
 </resources>

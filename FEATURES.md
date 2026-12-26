@@ -200,6 +200,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## photo viewer
 
+- choose how far a double tap on a video jumps (5, 10, 15 or 30 seconds)
 - Ultra HDR and PQ/HLG photos with HDR-capable displays - *based on [NagramX](https://github.com/risin42/NagramX)*
 - "hide with spoiler" toggle
 - "copy photo" / "copy frame" menu actions

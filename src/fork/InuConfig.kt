@@ -506,6 +506,10 @@ object InuConfig {
     @JvmField
     val DISABLE_QUICK_SHARE = BoolItem("disable_quick_share", true)
 
+    /** how far a double tap on a video jumps; 10 is stock */
+    @JvmField
+    val VIDEO_SEEK_SECONDS = IntItem("video_seek_seconds", 10)
+
     @JvmField
     val PODCAST_PLAYER = BoolItem("podcast_player", false)
 
