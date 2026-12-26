@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 18:58:17 +0330
+Subject: choose what swiping a message left does
+
+---
+ .../src/main/java/org/telegram/ui/ChatActivity.java      | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -5179,7 +5179,7 @@ public class ChatActivity extends BaseFragment implements
+                 }
+ 
+                 int alpha = (int) (iconProgress * 0xFF);
+-                Drawable replyIconDrawable = getThemedDrawable(Theme.key_drawable_replyIcon);
++                Drawable replyIconDrawable = desu.inugram.helpers.chat.SwipeActionHelper.icon(ChatActivity.this, getThemedDrawable(Theme.key_drawable_replyIcon));
+                 replyIconDrawable.setAlpha(alpha);
+                 replyIconDrawable.setBounds((int) (x - replyIconDrawable.getIntrinsicWidth() / 2 * scale), (int) (y - replyIconDrawable.getIntrinsicHeight() / 2 * scale), (int) (x + replyIconDrawable.getIntrinsicWidth() / 2 * scale), (int) (y + replyIconDrawable.getIntrinsicHeight() / 2 * scale));
+                 replyIconDrawable.draw(canvas);
+@@ -5265,7 +5265,7 @@ public class ChatActivity extends BaseFragment implements
+                 if (isTopicsSidebarEnabled() && slidingView == null && processTopicsPanelSwipe(e)) {
+                     return;
+                 }
+-                if (e != null && e.getAction() == MotionEvent.ACTION_DOWN && !startedTrackingSlidingView && !maybeStartTrackingSlidingView && slidingView == null && !inPreviewMode) {
++                if (e != null && e.getAction() == MotionEvent.ACTION_DOWN && !startedTrackingSlidingView && !maybeStartTrackingSlidingView && slidingView == null && !inPreviewMode && !desu.inugram.helpers.chat.SwipeActionHelper.isDisabled()) {
+                     View view = getPressedChildView();
+                     if (view instanceof ChatMessageCell || view instanceof ChatActionCell
+                             && ((ChatActionCell) view).canSwipeGramTransferReply(e.getX() - view.getX(), e.getY() - view.getY())) {
+@@ -5330,7 +5330,8 @@ public class ChatActivity extends BaseFragment implements
+                         invalidate();
+                     }
+                 } else if (slidingView != null && (e == null || e.getPointerId(0) == startedTrackingPointerId && (e.getAction() == MotionEvent.ACTION_CANCEL || e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_POINTER_UP))) {
+-                    if (e != null && e.getAction() != MotionEvent.ACTION_CANCEL && Math.abs(getSlidingNonAnimationTranslationX(false)) >= AndroidUtilities.dp(50)) {
++                    if (e != null && e.getAction() != MotionEvent.ACTION_CANCEL && Math.abs(getSlidingNonAnimationTranslationX(false)) >= AndroidUtilities.dp(50)
++                            && !desu.inugram.helpers.chat.SwipeActionHelper.onSwipe(ChatActivity.this, slidingView)) {
+                         MessageObject message = getSlidingMessageObject();
+                         final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
+                         if (
+@@ -32988,7 +32989,7 @@ public class ChatActivity extends BaseFragment implements
+         }
+     }
+ 
+-    private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean longpress) {
++    public boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean longpress) {
+         return createMenu(v, single, listView, x, y, true, longpress);
+     }
+ 

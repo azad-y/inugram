@@ -117,6 +117,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - static pinned reactions in the reaction bar
 - 🐶 reachable reactions bar (moved to the bottom of message menu)
 - 🐶 reachable "seen by" (moved to bottom of message menu)
+- choose what swiping a message left does: reply, select, save, forward, copy, translate, edit, delete, details or nothing
 - double-tap message actions (separate for incoming/outgoing/editable channel posts), 🐶 customizable double-tap delay
 - hide keyboard on scroll
 - always show go-to-bottom button (don't hide on scroll-down)

@@ -567,6 +567,10 @@ object InuConfig {
     @JvmField
     val DELETE_FOR_BOTH_GROUPS = BoolItem("delete_for_both_groups", false)
 
+    /** a [desu.inugram.helpers.chat.SwipeAction] value; 0 is stock's swipe-to-reply */
+    @JvmField
+    val MESSAGE_SWIPE_ACTION = IntItem("message_swipe_action", 0)
+
     @JvmField
     val DOUBLE_TAP_ACTION_INCOMING = IntItem("double_tap_action_incoming", 1)
 

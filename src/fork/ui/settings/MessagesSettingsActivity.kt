@@ -9,6 +9,7 @@ import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.chat.DoubleTapAction
 import desu.inugram.helpers.chat.DoubleTapActionHelper
+import desu.inugram.helpers.chat.SwipeAction
 import desu.inugram.helpers.chat.DoubleTapContext
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -264,6 +265,15 @@ class MessagesSettingsActivity : SettingsPageActivity() {
         }
         items.add(UItem.asShadow(null))
 
+        items.add(
+            UItem.asButton(
+                BUTTON_SWIPE_ACTION,
+                LocaleController.getString(R.string.InuSwipeAction),
+                SwipeAction.current().label(),
+            )
+        )
+        items.add(UItem.asShadow(null))
+
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuDoubleTapActions)))
         items.add(
             UItem.asButton(
@@ -460,6 +470,14 @@ class MessagesSettingsActivity : SettingsPageActivity() {
 
             BUTTON_MESSAGE_MENU_ORDER -> presentFragment(MessageMenuOrderActivity())
 
+            BUTTON_SWIPE_ACTION -> RadioItemOptions.show(
+                this, view,
+                SwipeAction.entries.map { it.label() },
+                SwipeAction.current().ordinal,
+            ) { which ->
+                InuConfig.MESSAGE_SWIPE_ACTION.value = SwipeAction.entries[which].value
+            }
+
             BUTTON_DOUBLE_TAP_INCOMING -> showDoubleTapSelector(view, DoubleTapContext.INCOMING)
             BUTTON_DOUBLE_TAP_OUTGOING -> showDoubleTapSelector(view, DoubleTapContext.OUTGOING)
             BUTTON_DOUBLE_TAP_CHANNEL -> showDoubleTapSelector(view, DoubleTapContext.CHANNEL)
@@ -561,6 +579,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_WIDE_MESSAGE_BUBBLES = InuUtils.generateId()
         private val TOGGLE_IOS_MESSAGE_BUBBLES = InuUtils.generateId()
         private val SECTION_COMPACT_MODE = InuUtils.generateId()
+        private val BUTTON_SWIPE_ACTION = InuUtils.generateId()
         private val BUTTON_DOUBLE_TAP_INCOMING = InuUtils.generateId()
         private val BUTTON_DOUBLE_TAP_OUTGOING = InuUtils.generateId()
         private val BUTTON_DOUBLE_TAP_CHANNEL = InuUtils.generateId()
@@ -626,6 +645,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("wide-message-bubbles", R.string.InuWideMessageBubbles, TOGGLE_WIDE_MESSAGE_BUBBLES),
                 SearchRegistry.Entry("ios-message-bubbles", R.string.InuIosMessageBubbles, TOGGLE_IOS_MESSAGE_BUBBLES),
                 SearchRegistry.Entry("compact-mode", R.string.CompactMode, SECTION_COMPACT_MODE),
+                SearchRegistry.Entry("message-swipe-action", R.string.InuSwipeAction, BUTTON_SWIPE_ACTION),
                 SearchRegistry.Entry("double-tap-incoming", R.string.InuIncomingMessages, BUTTON_DOUBLE_TAP_INCOMING),
                 SearchRegistry.Entry("double-tap-outgoing", R.string.InuOutgoingMessages, BUTTON_DOUBLE_TAP_OUTGOING),
                 SearchRegistry.Entry("double-tap-channel", R.string.InuChannelMessages, BUTTON_DOUBLE_TAP_CHANNEL),

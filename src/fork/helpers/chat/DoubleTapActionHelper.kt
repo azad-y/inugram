@@ -146,7 +146,7 @@ object DoubleTapActionHelper {
             activity.chatMode != ChatActivity.MODE_QUICK_REPLIES &&
             message.isReactionsAvailable
 
-    private fun setSelection(activity: ChatActivity, message: MessageObject) {
+    fun setSelection(activity: ChatActivity, message: MessageObject) {
         activity.selectedObject = message
         val group = activity.getValidGroupedMessage(message)
         activity.selectedObjectGroup = group
@@ -163,7 +163,7 @@ object DoubleTapActionHelper {
         return target
     }
 
-    private fun clearSelection(activity: ChatActivity) {
+    fun clearSelection(activity: ChatActivity) {
         activity.selectedObject = null
         activity.selectedObjectGroup = null
         activity.selectedObjectToEditCaption = null

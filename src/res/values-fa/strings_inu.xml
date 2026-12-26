@@ -1096,4 +1096,6 @@
     <string name="InuDrawerFloating">منوی کناری شناور</string>
     <string name="InuDrawerItemsAtBottom">چیدن در پایین</string>
     <string name="InuVideoSeekStep">پرش ویدیو با دو ضربه</string>
+    <string name="InuSwipeAction">کشیدن پیام به چپ</string>
+    <string name="InuSwipeActionUnavailable">برای این پیام در دسترس نیست</string>
 </resources>
