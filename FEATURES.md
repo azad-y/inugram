@@ -117,6 +117,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - static pinned reactions in the reaction bar
 - 🐶 reachable reactions bar (moved to the bottom of message menu)
 - 🐶 reachable "seen by" (moved to bottom of message menu)
+- choose what swiping a message left does: reply, select, save, forward, copy, translate, edit, delete, details or nothing
 - double-tap message actions (separate for incoming/outgoing/editable channel posts), 🐶 customizable double-tap delay
 - hide keyboard on scroll
 - always show go-to-bottom button (don't hide on scroll-down)
@@ -200,6 +201,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## photo viewer
 
+- choose how far a double tap on a video jumps (5, 10, 15 or 30 seconds)
 - Ultra HDR and PQ/HLG photos with HDR-capable displays - *based on [NagramX](https://github.com/risin42/NagramX)*
 - "hide with spoiler" toggle
 - "copy photo" / "copy frame" menu actions

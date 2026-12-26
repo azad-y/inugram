@@ -254,6 +254,13 @@ class ChatsSettingsActivity : SettingsPageActivity() {
         )
         hideBottomBarGroup.addTo(items) { listView.adapter.update(true) }
         items.add(
+            UItem.asButton(
+                BUTTON_VIDEO_SEEK_STEP,
+                LocaleController.getString(R.string.InuVideoSeekStep),
+                seekStepLabel(InuConfig.VIDEO_SEEK_SECONDS.value),
+            )
+        )
+        items.add(
             UItem.asCheck(
                 TOGGLE_CLASSIC_CHANNEL_BOTTOM_BAR,
                 LocaleController.getString(R.string.InuClassicChannelBottomBar),
@@ -355,10 +362,21 @@ class ChatsSettingsActivity : SettingsPageActivity() {
             TOGGLE_SEARCH_FROM_GLOBAL -> (view as? SettingButtonCell)?.isChecked = InuConfig.SEARCH_FROM_GLOBAL.toggle()
             TOGGLE_HIDE_CALL_ACTION_BUTTON -> (view as? TextCheckCell)?.isChecked = InuConfig.HIDE_CALL_ACTION_BUTTON.toggle()
             BUTTON_CHAT_MENU_ORDER -> presentFragment(ChatMenuOrderActivity())
+            BUTTON_VIDEO_SEEK_STEP -> RadioItemOptions.show(
+                this, view,
+                SEEK_STEPS.map(::seekStepLabel),
+                SEEK_STEPS.indexOf(InuConfig.VIDEO_SEEK_SECONDS.value),
+            ) { which ->
+                InuConfig.VIDEO_SEEK_SECONDS.value = SEEK_STEPS[which]
+            }
         }
     }
 
+    private fun seekStepLabel(seconds: Int): String = LocaleController.formatPluralString("Seconds", seconds)
+
     companion object {
+        private val SEEK_STEPS = listOf(5, 10, 15, 30)
+        private val BUTTON_VIDEO_SEEK_STEP = InuUtils.generateId()
         private val TOGGLE_HIDE_KEYBOARD_ON_SCROLL = InuUtils.generateId()
         private val TOGGLE_PODCAST_PLAYER = InuUtils.generateId()
         private val TOGGLE_DISABLE_PULL_TO_NEXT = InuUtils.generateId()
@@ -444,6 +462,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("search-from-global", R.string.InuSearchFromGlobal, TOGGLE_SEARCH_FROM_GLOBAL),
                 SearchRegistry.Entry("hide-call-action-button", R.string.InuHideCallActionButton, TOGGLE_HIDE_CALL_ACTION_BUTTON),
                 SearchRegistry.Entry("chat-menu-order", R.string.InuChatMenuOrder, BUTTON_CHAT_MENU_ORDER),
+                SearchRegistry.Entry("video-seek-step", R.string.InuVideoSeekStep, BUTTON_VIDEO_SEEK_STEP),
                 SearchRegistry.Entry("classic-channel-bottom-bar", R.string.InuClassicChannelBottomBar, TOGGLE_CLASSIC_CHANNEL_BOTTOM_BAR),
                 SearchRegistry.Entry("hide-bottom-bar", R.string.InuHideBottomBar, SECTION_HIDE_BOTTOM_BAR),
                 SearchRegistry.Entry("hide-bot-slash", R.string.InuHideBotSlash, SECTION_HIDE_BOT_SLASH),

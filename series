@@ -533,3 +533,5 @@ bugfix/jni-native-leaks.patch
 bugfix/webm-encoder-leaks.patch
 bugfix/rtl-gradient-text.patch
 feature/podcast-player.patch
+feature/video-seek-step.patch
+feature/message-swipe-actions.patch

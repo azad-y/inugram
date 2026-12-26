@@ -1142,4 +1142,7 @@
     <string name="InuSleepTimerMinutes">%1$d minutes</string>
     <string name="InuSleepTimerOff">Turn off</string>
     <string name="InuPlaybackSpeed">Playback speed</string>
+    <string name="InuVideoSeekStep">Double-tap video skip</string>
+    <string name="InuSwipeAction">Swipe left on a message</string>
+    <string name="InuSwipeActionUnavailable">Not available for this message</string>
 </resources>
