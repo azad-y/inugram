@@ -60,7 +60,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - search and deeplinks for fork settings
 - MapLibre-based map view
 - customizable map preview provider
-- in-app updater - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)*
+- in-app updater, fed by the GitHub releases of this repository (download is checked against the release sha-256) - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)*
 - 🐶 crash report sheet: catches uncaught exceptions, offers to share the log on next launch, posts a tap-to-restart notification
 - keep search query after picking a result in peer selection screens
 

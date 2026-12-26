@@ -37,7 +37,6 @@ import org.telegram.messenger.BuildVars
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.FileLoader
-import org.telegram.messenger.ImageLoader
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
@@ -409,10 +408,9 @@ object DrawerHelper {
         val downloadProgress: Float
         if (SharedConfig.isAppUpdateAvailable()) {
             val doc = SharedConfig.pendingAppUpdate.document
-            val fileName = FileLoader.getAttachFileName(doc)
-            if (UpdateHelper.isPendingStart || FileLoader.getInstance(UpdateHelper.downloadAccount).isLoadingFile(fileName)) {
+            if (UpdateHelper.isDownloading(doc)) {
                 type = MenuDrawable.TYPE_UDPATE_DOWNLOADING
-                downloadProgress = ImageLoader.getInstance().getFileProgress(fileName) ?: 0f
+                downloadProgress = UpdateHelper.downloadProgress(doc)
             } else {
                 type = MenuDrawable.TYPE_UDPATE_AVAILABLE
                 downloadProgress = 0f

@@ -608,6 +608,7 @@
     <string name="InuUpdates">به‌روزرسانی‌ها</string>
     <string name="InuUpdatesEnabled">بررسی خودکار به‌روزرسانی</string>
     <string name="InuUpdateCheckNow">بررسی هم‌اکنون</string>
+    <string name="InuUpdateSource">صفحه‌ی ریلزها</string>
     <string name="InuUpdateBuildFullInfo">شما نسخه‌ی کامل را دارید. **تغییر به نسخه‌ی بدون افزونه >**</string>
     <string name="InuUpdateBuildPluginlessInfo">شما نسخه‌ی بدون افزونه را دارید. **تغییر به نسخه‌ی کامل >**</string>
     <string name="InuSwitchConfirmFull">به نسخه‌ی کامل تغییر کنید؟</string>
@@ -616,7 +617,7 @@
     <string name="InuSwitchDownloadingFull">در حال دانلود نسخه‌ی کامل</string>
     <string name="InuSwitchDownloadingPluginless">در حال دانلود نسخه‌ی بدون افزونه</string>
     <string name="InuSwitchDownloadFailed">دانلود نسخه‌ی انتخاب‌شده ممکن نشد</string>
-    <string name="InuSwitchUnavailable">نسخه‌ای در کانال به‌روزرسانی‌ها پیدا نشد</string>
+    <string name="InuSwitchUnavailable">نسخه‌ای در ریلزها پیدا نشد</string>
     <string name="InuUpdateLastChecked">آخرین بررسی: %1$s</string>
     <string name="InuUpdateUpToDate">شما آخرین نسخه را دارید</string>
     <string name="InuUpdateError">بررسی به‌روزرسانی ناموفق بود: %1$s</string>
