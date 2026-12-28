@@ -418,11 +418,12 @@ object MonetHelper {
 
     fun setAccentPalette(palette: AccentPalette) {
         if (getAccentPalette() == palette) return
+        val previousSignature = getMonetSignature()
         accentPalettePrefs.edit { putString("selected", palette.name) }
         peerColorCache.clear()
         avatarTextColorCache.clear()
         fileThumbColorCache.clear()
-        lastMonetSignature = null
+        lastMonetSignature = previousSignature
         refreshMonetThemeIfChanged()
     }
 
