@@ -404,6 +404,59 @@ object MonetHelper {
         "mGreen500" to "monetGreen",
     )
 
+    enum class AccentPalette {
+        SYSTEM, MONOGRAM, SAKURA, OCEAN, FOREST, SUNSET, VIOLET, AMBER, ROSE, SLATE, TEAL
+    }
+
+    private val accentPalettePrefs by lazy {
+        ApplicationLoader.applicationContext.getSharedPreferences("inugram_accent_palette", Context.MODE_PRIVATE)
+    }
+
+    fun getAccentPalette(): AccentPalette =
+        runCatching { AccentPalette.valueOf(accentPalettePrefs.getString("selected", "SYSTEM") ?: "SYSTEM") }
+            .getOrDefault(AccentPalette.SYSTEM)
+
+    fun setAccentPalette(palette: AccentPalette) {
+        if (getAccentPalette() == palette) return
+        accentPalettePrefs.edit { putString("selected", palette.name) }
+        peerColorCache.clear()
+        avatarTextColorCache.clear()
+        fileThumbColorCache.clear()
+        lastMonetSignature = null
+        refreshMonetThemeIfChanged()
+    }
+
+    private fun accentSeed(family: String): Int? {
+        val palette = getAccentPalette()
+        val colors = when (palette) {
+            AccentPalette.SYSTEM -> return null
+            AccentPalette.MONOGRAM -> intArrayOf(0xFF006A8C.toInt(), 0xFF4D616C.toInt(), 0xFF655B7B.toInt())
+            AccentPalette.SAKURA -> intArrayOf(0xFF984061.toInt(), 0xFF765565.toInt(), 0xFF775A2E.toInt())
+            AccentPalette.OCEAN -> intArrayOf(0xFF006780.toInt(), 0xFF4A626B.toInt(), 0xFF52652C.toInt())
+            AccentPalette.FOREST -> intArrayOf(0xFF356A3D.toInt(), 0xFF54634B.toInt(), 0xFF836000.toInt())
+            AccentPalette.SUNSET -> intArrayOf(0xFF9A4526.toInt(), 0xFF795747.toInt(), 0xFF666018.toInt())
+            AccentPalette.VIOLET -> intArrayOf(0xFF6750A4.toInt(), 0xFF625B71.toInt(), 0xFF7D5260.toInt())
+            AccentPalette.AMBER -> intArrayOf(0xFF785900.toInt(), 0xFF6B5E3B.toInt(), 0xFF4A6700.toInt())
+            AccentPalette.ROSE -> intArrayOf(0xFF8C4A62.toInt(), 0xFF6F5B62.toInt(), 0xFF7A5730.toInt())
+            AccentPalette.SLATE -> intArrayOf(0xFF515E7D.toInt(), 0xFF5B5F6A.toInt(), 0xFF6B5B4A.toInt())
+            AccentPalette.TEAL -> intArrayOf(0xFF006A65.toInt(), 0xFF4A6361.toInt(), 0xFF4A5F80.toInt())
+        }
+        return when (family) {
+            "a1" -> colors[0]
+            "a2" -> colors[1]
+            "a3" -> colors[2]
+            else -> null
+        }
+    }
+
+    private fun applyAccentPalette(token: String, systemColor: Int): Int {
+        val family = token.substringBefore('_')
+        val seed = accentSeed(family) ?: return systemColor
+        val source = Hct.fromInt(seed)
+        val tone = Hct.fromInt(systemColor).tone
+        return Hct.from(source.hue, source.chroma, tone).toInt()
+    }
+
     private fun resolveColor(color: String): Int {
         aliases[color]?.let { return resolveColor(it) }
         if (color == "mBlack") return Color.BLACK
@@ -411,7 +464,11 @@ object MonetHelper {
 
         val id = ids[color]
         if (id != null) {
-            return ApplicationLoader.applicationContext.getColor(id)
+            val systemColor = ApplicationLoader.applicationContext.getColor(id)
+            if (color.startsWith("a1_") || color.startsWith("a2_") || color.startsWith("a3_")) {
+                return applyAccentPalette(color, systemColor)
+            }
+            return systemColor
         }
 
         val avatarBaseColor = customColors[color]
