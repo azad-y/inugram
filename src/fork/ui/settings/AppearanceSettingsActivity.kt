@@ -106,6 +106,15 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 )
             )
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            items.add(
+                UItem.asButton(
+                    BUTTON_ACCENT_PALETTE,
+                    LocaleController.getString(R.string.InuAccentPalette),
+                    accentPaletteLabel(MonetHelper.getAccentPalette()),
+                )
+            )
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             items.add(
                 UItem.asButton(
@@ -227,6 +236,27 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 MonetHelper.setThemeMode(MonetHelper.ThemeMode.entries[which])
             }
 
+            BUTTON_ACCENT_PALETTE -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) RadioItemOptions.show(
+                this, view,
+                listOf(
+                    LocaleController.getString(R.string.InuAccentPaletteSystem),
+                    LocaleController.getString(R.string.InuAccentPaletteMonogram),
+                    LocaleController.getString(R.string.InuAccentPaletteSakura),
+                    LocaleController.getString(R.string.InuAccentPaletteOcean),
+                    LocaleController.getString(R.string.InuAccentPaletteForest),
+                    LocaleController.getString(R.string.InuAccentPaletteSunset),
+                    LocaleController.getString(R.string.InuAccentPaletteViolet),
+                    LocaleController.getString(R.string.InuAccentPaletteAmber),
+                    LocaleController.getString(R.string.InuAccentPaletteRose),
+                    LocaleController.getString(R.string.InuAccentPaletteSlate),
+                    LocaleController.getString(R.string.InuAccentPaletteTeal),
+                ),
+                MonetHelper.getAccentPalette().ordinal,
+            ) { which ->
+                MonetHelper.setAccentPalette(MonetHelper.AccentPalette.entries[which])
+                listView.adapter.update(true)
+            }
+
             BUTTON_PREDICTIVE_BACK_MODE -> RadioItemOptions.show(
                 this, view,
                 listOf(
@@ -283,6 +313,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         private val BUTTON_NOTIFICATION_ICON = InuUtils.generateId()
         private val BUTTON_PREDICTIVE_BACK_MODE = InuUtils.generateId()
         private val BUTTON_MONET_THEME = InuUtils.generateId()
+        private val BUTTON_ACCENT_PALETTE = InuUtils.generateId()
         private val BUTTON_TABLET_MODE = InuUtils.generateId()
 
         private val SOFT_REBUILD_CONFIGS = setOf(
@@ -303,6 +334,21 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             MonetHelper.ThemeMode.AUTO -> LocaleController.getString(R.string.InuMonetThemeAuto)
             MonetHelper.ThemeMode.AUTO_AMOLED -> LocaleController.getString(R.string.InuMonetThemeAutoAmoled)
             else -> LocaleController.getString(R.string.InuMonetThemeDisabled)
+        }
+
+        @RequiresApi(Build.VERSION_CODES.S)
+        private fun accentPaletteLabel(palette: MonetHelper.AccentPalette): String = when (palette) {
+            MonetHelper.AccentPalette.SYSTEM -> LocaleController.getString(R.string.InuAccentPaletteSystem)
+            MonetHelper.AccentPalette.MONOGRAM -> LocaleController.getString(R.string.InuAccentPaletteMonogram)
+            MonetHelper.AccentPalette.SAKURA -> LocaleController.getString(R.string.InuAccentPaletteSakura)
+            MonetHelper.AccentPalette.OCEAN -> LocaleController.getString(R.string.InuAccentPaletteOcean)
+            MonetHelper.AccentPalette.FOREST -> LocaleController.getString(R.string.InuAccentPaletteForest)
+            MonetHelper.AccentPalette.SUNSET -> LocaleController.getString(R.string.InuAccentPaletteSunset)
+            MonetHelper.AccentPalette.VIOLET -> LocaleController.getString(R.string.InuAccentPaletteViolet)
+            MonetHelper.AccentPalette.AMBER -> LocaleController.getString(R.string.InuAccentPaletteAmber)
+            MonetHelper.AccentPalette.ROSE -> LocaleController.getString(R.string.InuAccentPaletteRose)
+            MonetHelper.AccentPalette.SLATE -> LocaleController.getString(R.string.InuAccentPaletteSlate)
+            MonetHelper.AccentPalette.TEAL -> LocaleController.getString(R.string.InuAccentPaletteTeal)
         }
 
         private fun predictiveBackModeLabel(value: Int): String = when (value) {
@@ -336,6 +382,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("material-profile-actions", R.string.InuMaterialProfileActions, TOGGLE_MATERIAL_PROFILE_ACTIONS),
                 SearchRegistry.Entry("material3-navigation-animation", R.string.InuMaterial3NavigationAnimation, TOGGLE_M3_NAVIGATION_ANIMATION),
                 SearchRegistry.Entry("monet-theme", R.string.InuMonetTheme, BUTTON_MONET_THEME),
+                SearchRegistry.Entry("accent-palette", R.string.InuAccentPalette, BUTTON_ACCENT_PALETTE),
                 SearchRegistry.Entry("icon-replacement", R.string.InuIconReplacement, BUTTON_ICON_REPLACEMENT),
                 SearchRegistry.Entry("notification-icon", R.string.InuNotificationIcon, BUTTON_NOTIFICATION_ICON),
                 SearchRegistry.Entry("font", R.string.InuFonts, BUTTON_FONTS),
