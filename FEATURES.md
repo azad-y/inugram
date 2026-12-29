@@ -24,6 +24,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 classic ui mode for folders bar, shared media tabs, global search, chat elements, photo viewer and screen headers (reverts the >12.6 "liquid glass" look)
 - icon packs: stackable `.icons` packs (svg/png/webp icons and `lottie:` animations + metadata.json), installed from a file or by opening them in a chat; bundled solar pack by [@r4in80w](https://t.me/r4in80w) - *ported from [NagramX](https://github.com/risin42/NagramX)*
 - notification icon: Telegram (default) or Inugram
+- accent palettes for the Monet theme: replace the wallpaper accent colors with a preset, previewed next to its name (Android 12+)
 - 🐶 animated splash screen follows the selected app icon and Monet theme (Android 12+)
 - show seconds in timestamps
 - override Telegram's detected device performance class

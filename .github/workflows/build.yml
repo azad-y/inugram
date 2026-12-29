@@ -30,7 +30,7 @@ on:
       - '.github/**'
       - '!.github/workflows/build.yml'
   push:
-    branches: [main, next, fa, feature/monogram-theme-presets]
+    branches: [main, next, fa]
     paths-ignore:
       - '**.md'
       - '.github/**'

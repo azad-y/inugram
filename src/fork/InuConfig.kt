@@ -192,6 +192,9 @@ object InuConfig {
     @JvmField
     val MONET_PREV = StringItem("monet_prev", "", exportable = false)
 
+    @JvmField
+    val ACCENT_PALETTE = StringItem("accent_palette", "SYSTEM")
+
     class PredictiveBackModeItem : IntItem("predictive_back_mode", MATERIAL3) {
         companion object {
             const val OFF = 0

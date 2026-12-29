@@ -1,6 +1,10 @@
 package desu.inugram.ui.settings
 
 import android.os.Build
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import androidx.annotation.RequiresApi
 import desu.inugram.InuConfig
@@ -13,6 +17,7 @@ import desu.inugram.helpers.theme.MonetHelper
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.PhotoViewer
@@ -238,23 +243,16 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
 
             BUTTON_ACCENT_PALETTE -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) RadioItemOptions.show(
                 this, view,
-                listOf(
-                    LocaleController.getString(R.string.InuAccentPaletteSystem),
-                    LocaleController.getString(R.string.InuAccentPaletteMonogram),
-                    LocaleController.getString(R.string.InuAccentPaletteSakura),
-                    LocaleController.getString(R.string.InuAccentPaletteOcean),
-                    LocaleController.getString(R.string.InuAccentPaletteForest),
-                    LocaleController.getString(R.string.InuAccentPaletteSunset),
-                    LocaleController.getString(R.string.InuAccentPaletteViolet),
-                    LocaleController.getString(R.string.InuAccentPaletteAmber),
-                    LocaleController.getString(R.string.InuAccentPaletteRose),
-                    LocaleController.getString(R.string.InuAccentPaletteSlate),
-                    LocaleController.getString(R.string.InuAccentPaletteTeal),
-                ),
+                MonetHelper.AccentPalette.entries.map { accentPaletteLabel(it) },
                 MonetHelper.getAccentPalette().ordinal,
             ) { which ->
                 MonetHelper.setAccentPalette(MonetHelper.AccentPalette.entries[which])
                 listView.adapter.update(true)
+                if (MonetHelper.getThemeMode() == MonetHelper.ThemeMode.DISABLED) {
+                    BulletinFactory.of(this)
+                        .createSimpleBulletin(R.raw.chats_infotip, LocaleController.getString(R.string.InuAccentPaletteNeedsMonet))
+                        .show()
+                }
             }
 
             BUTTON_PREDICTIVE_BACK_MODE -> RadioItemOptions.show(
@@ -337,7 +335,15 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         }
 
         @RequiresApi(Build.VERSION_CODES.S)
-        private fun accentPaletteLabel(palette: MonetHelper.AccentPalette): String = when (palette) {
+        private fun accentPaletteLabel(palette: MonetHelper.AccentPalette): CharSequence =
+            SpannableStringBuilder("\u25CF  ").apply {
+                setSpan(ForegroundColorSpan(MonetHelper.getAccentPreviewColor(palette)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(RelativeSizeSpan(1.3f), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                append(accentPaletteName(palette))
+            }
+
+        @RequiresApi(Build.VERSION_CODES.S)
+        private fun accentPaletteName(palette: MonetHelper.AccentPalette): String = when (palette) {
             MonetHelper.AccentPalette.SYSTEM -> LocaleController.getString(R.string.InuAccentPaletteSystem)
             MonetHelper.AccentPalette.MONOGRAM -> LocaleController.getString(R.string.InuAccentPaletteMonogram)
             MonetHelper.AccentPalette.SAKURA -> LocaleController.getString(R.string.InuAccentPaletteSakura)

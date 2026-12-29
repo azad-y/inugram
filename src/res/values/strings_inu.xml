@@ -75,6 +75,7 @@
     <string name="InuAccentPaletteRose">Rose</string>
     <string name="InuAccentPaletteSlate">Slate</string>
     <string name="InuAccentPaletteTeal">Teal</string>
+    <string name="InuAccentPaletteNeedsMonet">Turn on the Monet theme to see this palette</string>
     <string name="InuMonetTheme">Monet theme</string>
     <string name="InuMonetThemeDisabled">Disabled</string>
     <string name="InuMonetThemeLight">Light</string>
