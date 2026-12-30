@@ -404,6 +404,53 @@ object MonetHelper {
         "mGreen500" to "monetGreen",
     )
 
+    // seeds for the a1/a2/a3 families. SYSTEM keeps the wallpaper colors
+    enum class AccentPalette(val primary: Int, val secondary: Int, val tertiary: Int) {
+        SYSTEM(0, 0, 0),
+        MONOGRAM(0xFF006A8C.toInt(), 0xFF4D616C.toInt(), 0xFF655B7B.toInt()),
+        SAKURA(0xFF984061.toInt(), 0xFF765565.toInt(), 0xFF775A2E.toInt()),
+        OCEAN(0xFF006780.toInt(), 0xFF4A626B.toInt(), 0xFF52652C.toInt()),
+        FOREST(0xFF356A3D.toInt(), 0xFF54634B.toInt(), 0xFF836000.toInt()),
+        SUNSET(0xFF9A4526.toInt(), 0xFF795747.toInt(), 0xFF666018.toInt()),
+        VIOLET(0xFF6750A4.toInt(), 0xFF625B71.toInt(), 0xFF7D5260.toInt()),
+        AMBER(0xFF785900.toInt(), 0xFF6B5E3B.toInt(), 0xFF4A6700.toInt()),
+        ROSE(0xFF8C4A62.toInt(), 0xFF6F5B62.toInt(), 0xFF7A5730.toInt()),
+        SLATE(0xFF515E7D.toInt(), 0xFF5B5F6A.toInt(), 0xFF6B5B4A.toInt()),
+        TEAL(0xFF006A65.toInt(), 0xFF4A6361.toInt(), 0xFF4A5F80.toInt()),
+    }
+
+    fun getAccentPalette(): AccentPalette =
+        AccentPalette.entries.firstOrNull { it.name == InuConfig.ACCENT_PALETTE.value } ?: AccentPalette.SYSTEM
+
+    fun setAccentPalette(palette: AccentPalette) {
+        if (getAccentPalette() == palette) return
+        val previousSignature = getMonetSignature()
+        InuConfig.ACCENT_PALETTE.value = palette.name
+        peerColorCache.clear()
+        avatarTextColorCache.clear()
+        fileThumbColorCache.clear()
+        lastMonetSignature = previousSignature
+        refreshMonetThemeIfChanged()
+    }
+
+    /** the color shown next to a palette in settings */
+    fun getAccentPreviewColor(palette: AccentPalette): Int =
+        if (palette == AccentPalette.SYSTEM) ApplicationLoader.applicationContext.getColor(android.R.color.system_accent1_500)
+        else palette.primary
+
+    private fun applyAccentPalette(token: String, systemColor: Int): Int {
+        val palette = getAccentPalette()
+        if (palette == AccentPalette.SYSTEM) return systemColor
+        val seed = when (token.substringBefore('_')) {
+            "a1" -> palette.primary
+            "a2" -> palette.secondary
+            "a3" -> palette.tertiary
+            else -> return systemColor
+        }
+        val source = Hct.fromInt(seed)
+        return Hct.from(source.hue, source.chroma, Hct.fromInt(systemColor).tone).toInt()
+    }
+
     private fun resolveColor(color: String): Int {
         aliases[color]?.let { return resolveColor(it) }
         if (color == "mBlack") return Color.BLACK
@@ -411,7 +458,7 @@ object MonetHelper {
 
         val id = ids[color]
         if (id != null) {
-            return ApplicationLoader.applicationContext.getColor(id)
+            return applyAccentPalette(color, ApplicationLoader.applicationContext.getColor(id))
         }
 
         val avatarBaseColor = customColors[color]
@@ -426,7 +473,11 @@ object MonetHelper {
         val semanticToken = semantic[color]
         if (semanticToken != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                return ApplicationLoader.applicationContext.getColor(semanticToken.resourceId)
+                // the fallback names the family (a1/a2/a3) the token belongs to
+                return applyAccentPalette(
+                    semanticToken.fallback,
+                    ApplicationLoader.applicationContext.getColor(semanticToken.resourceId),
+                )
             }
             return if (semanticToken.fallback.startsWith("#")) {
                 semanticToken.fallback.toColorInt()
